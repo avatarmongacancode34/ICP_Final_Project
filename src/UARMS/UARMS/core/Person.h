@@ -1,5 +1,7 @@
 #pragma once
 
+using namespace System;
+
 namespace UARMS {
 
 public ref class Person abstract {
@@ -28,3 +30,4 @@ public:
 
 }
 
+}

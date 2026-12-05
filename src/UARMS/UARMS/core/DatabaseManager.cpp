@@ -1,8 +1,5 @@
 #include "DatabaseManager.h"
-
-using namespace System;
-using namespace System::Data;
-using namespace MySql::Data::MySqlClient;
+#include "../utils/Config.h"
 
 #include "../utils/Config.h"
 
@@ -101,5 +98,18 @@ bool DatabaseManager::RollbackTransaction() {
     catch (MySqlException^) { Console::WriteLine("Could not undo database transaction."); activeTransaction = nullptr; return false; }
 }
 
-}
+    int DatabaseManager::ExecuteNonQuery(MySqlCommand^ cmd) {
+        MySqlConnection^ conn = GetConnection();
+        try {
+            cmd->Connection = conn;
+            conn->Open();
+            return cmd->ExecuteNonQuery();
+        }
+        finally {
+            if (conn->State == ConnectionState::Open) {
+                conn->Close();
+            }
+        }
+    }
 
+}

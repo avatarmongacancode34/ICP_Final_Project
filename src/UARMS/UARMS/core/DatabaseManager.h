@@ -1,21 +1,8 @@
 #pragma once
 
-namespace UARMS {
-
-public ref class DatabaseManager {
-private:
-    System::String^ connectionString;
-    MySql::Data::MySqlClient::MySqlConnection^ connection;
-    MySql::Data::MySqlClient::MySqlTransaction^ activeTransaction;
-
-public:
-    DatabaseManager();
-    DatabaseManager(System::String^ connString);
-    ~DatabaseManager();
-
-    bool Connect();
-    void Disconnect();
-    bool IsConnected();
+using namespace System;
+using namespace System::Data;
+using namespace MySql::Data::MySqlClient;
 
     MySql::Data::MySqlClient::MySqlConnection^ GetConnection();
 
@@ -29,5 +16,12 @@ public:
     bool RollbackTransaction();
 };
 
-}
+    public ref class DatabaseManager {
+    public:
+        static MySqlConnection^ GetConnection();
+        static bool TestConnection();
+        static DataTable^ ExecuteQuery(MySqlCommand^ cmd);
+        static int ExecuteNonQuery(MySqlCommand^ cmd);
+    };
 
+}

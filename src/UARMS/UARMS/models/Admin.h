@@ -1,5 +1,4 @@
 #pragma once
-
 #include "../core/Person.h"
 
 namespace UARMS {
@@ -13,7 +12,15 @@ public:
     property System::String^ access_level;
     property System::String^ employment_status;
 
-    Admin();
+    public:
+        Admin() : Person() {
+            admin_id = 0;
+            department_id = 0;
+            role_or_position = "";
+            access_level = "";
+            employment_status = "Active";
+            UserRole = "Admin";
+        }
 
     virtual System::String^ GetRole() override;
     virtual void displayMenu() override;
@@ -21,5 +28,12 @@ public:
     void GenerateTranscript(int studentId);
 };
 
-}
+        virtual String^ getRole() override {
+            return String::IsNullOrEmpty(UserRole) ? "Admin" : UserRole;
+        }
 
+        virtual void displayMenu() override {
+        }
+    };
+
+}

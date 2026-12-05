@@ -126,6 +126,48 @@
     <Reference Include="MySql.Data">
       <HintPath>..\..\..\..\..\..\..\..\Program Files (x86)\MySQL\MySQL Connector NET 26.10\MySql.Data.dll</HintPath>
     </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="frmLogin.cpp" />
+    <ClCompile Include="main.cpp" />
+    <ClCompile Include="core\DatabaseManager.cpp" />
+    <ClCompile Include="services\AcademicService.cpp" />
+    <ClCompile Include="services\AuthService.cpp" />
+    <ClCompile Include="services\ReportGenerator.cpp" />
+    <ClCompile Include="services\StaffService.cpp" />
+    <ClCompile Include="services\StudentFinanceService.cpp" />
+    <ClCompile Include="utils\Utils.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="core\DatabaseManager.h" />
+    <ClInclude Include="core\Person.h" />
+    <ClInclude Include="frmLogin.h">
+      <FileType>CppForm</FileType>
+    </ClInclude>
+    <ClInclude Include="models\AcademicModels.h" />
+    <ClInclude Include="models\Admin.h" />
+    <ClInclude Include="models\Course.h" />
+    <ClInclude Include="models\Department.h" />
+    <ClInclude Include="models\Enrollment.h" />
+    <ClInclude Include="models\Faculty.h" />
+    <ClInclude Include="models\FacultyCourse.h" />
+    <ClInclude Include="models\Fee.h" />
+    <ClInclude Include="models\Grade.h" />
+    <ClInclude Include="models\Payment.h" />
+    <ClInclude Include="models\Program.h" />
+    <ClInclude Include="models\Semester.h" />
+    <ClInclude Include="models\Student.h" />
+    <ClInclude Include="services\AcademicService.h" />
+    <ClInclude Include="services\AuthService.h" />
+    <ClInclude Include="services\ReportGenerator.h" />
+    <ClInclude Include="services\StaffService.h" />
+    <ClInclude Include="services\StudentFinanceService.h" />
+    <ClInclude Include="utils\Utils.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp" />
