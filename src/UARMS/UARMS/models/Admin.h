@@ -19,6 +19,7 @@ public:
     Admin();
 
     virtual System::String^ GetRole() override;
+    virtual void displayMenu() override;
     bool CaptureStudent();
     void GenerateTranscript(int studentId);
 };

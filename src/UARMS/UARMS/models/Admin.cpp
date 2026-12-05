@@ -19,6 +19,8 @@ String^ Admin::GetRole() {
     return "Admin";
 }
 
+void Admin::displayMenu() { Console::WriteLine("Admin: manage records, fees, payments, reports, logout"); }
+
 bool Admin::CaptureStudent() {
     // TODO: Create a new student record through StudentFinanceService
     return false;

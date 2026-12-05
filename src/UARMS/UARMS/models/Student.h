@@ -23,6 +23,7 @@ public:
     Student();
 
     virtual System::String^ GetRole() override;
+    virtual void displayMenu() override;
     bool RegisterCourse(int courseId);
     void ViewTranscript();
 };

@@ -23,6 +23,7 @@ public:
     Faculty();
 
     virtual System::String^ GetRole() override;
+    virtual void displayMenu() override;
     bool AssignGrade(int enrollmentId);
     void ViewAssignedCourses();
 };

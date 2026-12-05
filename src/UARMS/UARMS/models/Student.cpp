@@ -23,6 +23,8 @@ String^ Student::GetRole() {
     return "Student";
 }
 
+void Student::displayMenu() { Console::WriteLine("Student: register/drop courses, transcript, fees, logout"); }
+
 bool Student::RegisterCourse(int courseId) {
     // TODO: Delegate course registration to AcademicService
     (void)courseId;

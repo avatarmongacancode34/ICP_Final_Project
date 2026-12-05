@@ -22,6 +22,8 @@ String^ Faculty::GetRole() {
     return "Faculty";
 }
 
+void Faculty::displayMenu() { Console::WriteLine("Faculty: assigned courses, class roster, enter grades, logout"); }
+
 bool Faculty::AssignGrade(int enrollmentId) {
     // TODO: Record or update grade for the specified enrollment
     (void)enrollmentId;
