@@ -134,6 +134,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="frmLogin.cpp" />
+    <ClCompile Include="frmMain.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="core\DatabaseManager.cpp" />
     <ClCompile Include="services\AcademicService.cpp" />
@@ -147,6 +148,9 @@
     <ClInclude Include="core\DatabaseManager.h" />
     <ClInclude Include="core\Person.h" />
     <ClInclude Include="frmLogin.h">
+      <FileType>CppForm</FileType>
+    </ClInclude>
+    <ClInclude Include="frmMain.h">
       <FileType>CppForm</FileType>
     </ClInclude>
     <ClInclude Include="models\AcademicModels.h" />
@@ -168,6 +172,14 @@
     <ClInclude Include="services\StaffService.h" />
     <ClInclude Include="services\StudentFinanceService.h" />
     <ClInclude Include="utils\Utils.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="frmLogin.resx">
+      <DependentUpon>frmLogin.h</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="frmMain.resx">
+      <DependentUpon>frmMain.h</DependentUpon>
+    </EmbeddedResource>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
