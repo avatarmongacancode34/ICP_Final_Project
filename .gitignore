@@ -1,0 +1,37 @@
+# Visual Studio cache and user-specific files
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.VC.db
+*.VC.opendb
+*.opensdf
+*.sdf
+*.ncb
+ipch/
+
+# Build output directories and NuGet packages
+x64/
+x86/
+Win32/
+Debug/
+Release/
+packages/
+
+# Compiled C++ / .NET build artifacts
+*.obj
+*.pdb
+*.ilk
+*.idb
+*.ipdb
+*.iobj
+*.pch
+*.tlog
+*.log
+*.exe
+*.lastbuildstate
+
+# Local database credentials (keep Config.example.h tracked)
+src/UARMS/UARMS/utils/Config.h
+
