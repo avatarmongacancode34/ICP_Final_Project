@@ -1,5 +1,11 @@
 #pragma once
 
+#include "core/DatabaseManager.h"
+#include "core/Person.h"
+#include "models/Student.h"
+#include "models/Faculty.h"
+#include "models/Admin.h"
+
 namespace UARMS {
 
 	using namespace System;
@@ -13,6 +19,7 @@ namespace UARMS {
 	/// Summary for frmLogin
 	/// </summary>
 	public ref class frmLogin : public System::Windows::Forms::Form
+
 	{
 	public:
 		frmLogin(void)
