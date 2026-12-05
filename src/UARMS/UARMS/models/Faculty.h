@@ -11,12 +11,7 @@ public:
     property int department_id;
     property System::String^ academic_rank;
     property System::String^ specialization;
-    property System::String^ employment_type;
     property System::DateTime employment_date;
-    property System::DateTime date_available;
-    property int years_of_experience;
-    property System::String^ highest_education;
-    property System::String^ university_attended;
     property System::String^ office_location;
     property System::String^ employment_status;
 

@@ -11,11 +11,6 @@ Student::Student() {
     expected_graduation_year = 0;
     academic_level = String::Empty;
     enrollment_status = String::Empty;
-    previous_school = String::Empty;
-    entry_qualification = String::Empty;
-    guardian_name = String::Empty;
-    guardian_phone = String::Empty;
-    financial_aid_status = String::Empty;
     cgpa = 0.0;
 }
 

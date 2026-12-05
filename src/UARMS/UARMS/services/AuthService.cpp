@@ -11,10 +11,10 @@ namespace UARMS {
 
 AuthService::AuthService(DatabaseManager^ dbManager) { db = dbManager; loggedInUser = nullptr; }
 
-Person^ AuthService::Login(String^ username, String^ password) {
+Person^ AuthService::Login(String^ email, String^ password) {
     MySqlDataReader^ reader = db->ExecuteReader(
-        "SELECT person_id, first_name, middle_name, last_name, username, password_hash, user_role, account_status "
-        "FROM person WHERE username=@p0", gcnew array<Object^>{ username });
+        "SELECT person_id, first_name, last_name, email, password_hash, user_role, account_status "
+        "FROM person WHERE email=@p0", gcnew array<Object^>{ email });
     if (reader == nullptr) return nullptr;
     if (!reader->Read()) { reader->Close(); return nullptr; }
     String^ role = reader["user_role"]->ToString();
@@ -24,8 +24,6 @@ Person^ AuthService::Login(String^ username, String^ password) {
     int personId = Convert::ToInt32(reader["person_id"]);
     String^ first = reader["first_name"]->ToString();
     String^ last = reader["last_name"]->ToString();
-    String^ middle = reader["middle_name"] == DBNull::Value ? String::Empty : reader["middle_name"]->ToString();
-    String^ userName = reader["username"]->ToString();
     reader->Close();
     if (!valid) return nullptr;
 
@@ -39,8 +37,8 @@ Person^ AuthService::Login(String^ username, String^ password) {
     if (role == "Student") person = gcnew Student();
     else if (role == "Faculty") person = gcnew Faculty();
     else person = gcnew Admin();
-    person->person_id = personId; person->first_name = first; person->middle_name = middle;
-    person->last_name = last; person->username = userName; person->user_role = role;
+    person->person_id = personId; person->first_name = first;
+    person->last_name = last; person->email = email; person->user_role = role;
     MySqlDataReader^ details = db->ExecuteReader(detailQuery, gcnew array<Object^>{ personId });
     if (details != nullptr && details->Read()) {
         int roleId = Convert::ToInt32(details[0]);

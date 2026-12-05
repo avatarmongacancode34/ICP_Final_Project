@@ -18,12 +18,12 @@ void StudentFinanceService::SetCurrentUser(Person^ user) { currentUser = user; }
 bool StudentFinanceService::RegisterStudent(Student^ student) {
     if (currentUser == nullptr || currentUser->GetRole() != "Admin" || student == nullptr || !Utils::IsValidEmail(student->email)) return false;
     if (!db->BeginTransaction()) return false;
-    int p = db->ExecuteNonQuery("INSERT INTO person(first_name,middle_name,last_name,date_of_birth,gender,nationality,email,phone,username,password_hash,user_role,account_status) VALUES(@p0,@p1,@p2,@p3,@p4,@p5,@p6,@p7,@p8,@p9,'Student','Active')", gcnew array<Object^>{ student->first_name, student->middle_name, student->last_name, student->date_of_birth, student->gender, student->nationality, student->email, student->phone, student->username, Utils::HashPassword(student->password_hash) });
+    int p = db->ExecuteNonQuery("INSERT INTO person(first_name,last_name,date_of_birth,gender,nationality,email,phone,password_hash,user_role,account_status) VALUES(@p0,@p1,@p2,@p3,@p4,@p5,@p6,@p7,'Student','Active')", gcnew array<Object^>{ student->first_name, student->last_name, student->date_of_birth, student->gender, student->nationality, student->email, student->phone, Utils::HashPassword(student->password_hash) });
     if (p < 0) { db->RollbackTransaction(); return false; }
     MySqlDataReader^ r = db->ExecuteReader("SELECT LAST_INSERT_ID()");
     if (r == nullptr || !r->Read()) { if (r != nullptr) r->Close(); db->RollbackTransaction(); return false; }
     int personId = Convert::ToInt32(r[0]); r->Close();
-    int s = db->ExecuteNonQuery("INSERT INTO student(person_id,program_id,admission_date,expected_graduation_year,academic_level,enrollment_status,previous_school,entry_qualification,guardian_name,guardian_phone,financial_aid_status) VALUES(@p0,@p1,@p2,@p3,@p4,'Active',@p5,@p6,@p7,@p8,@p9)", gcnew array<Object^>{ personId, student->program_id, student->admission_date, student->expected_graduation_year, student->academic_level, student->previous_school, student->entry_qualification, student->guardian_name, student->guardian_phone, student->financial_aid_status });
+    int s = db->ExecuteNonQuery("INSERT INTO student(person_id,program_id,admission_date,expected_graduation_year,academic_level,enrollment_status) VALUES(@p0,@p1,@p2,@p3,@p4,'Active')", gcnew array<Object^>{ personId, student->program_id, student->admission_date, student->expected_graduation_year, student->academic_level });
     if (s < 0) { db->RollbackTransaction(); return false; }
     return db->CommitTransaction();
 }

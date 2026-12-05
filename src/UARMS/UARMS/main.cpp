@@ -59,7 +59,7 @@ static void ShowAdminMenu(Admin^ admin, StudentFinanceService^ finance, StaffSer
         else if(choice==3) Console::WriteLine(reports->GenerateFeeSummaryReport(Utils::ReadInt("Semester ID: ")));
         else if(choice==4) { for each(Faculty^ f in staff->GetAllFaculty()) Console::WriteLine("{0}: {1} {2} - {3}",f->faculty_id,f->first_name,f->last_name,f->academic_rank); }
         else if(choice==5) {
-            Student^ s=gcnew Student(); s->first_name=Utils::ReadLine("First name: "); s->middle_name=Utils::ReadLine("Middle name (optional): "); s->last_name=Utils::ReadLine("Last name: "); s->email=Utils::ReadLine("Email: "); s->username=Utils::ReadLine("Username: "); s->password_hash=Utils::ReadLine("Temporary password: "); s->program_id=Utils::ReadInt("Program ID: "); s->admission_date=DateTime::Today; s->expected_graduation_year=Utils::ReadInt("Expected graduation year: "); s->academic_level="100"; s->enrollment_status="Active"; Console::WriteLine(finance->RegisterStudent(s)?"Student created.":"Could not create student.");
+            Student^ s=gcnew Student(); s->first_name=Utils::ReadLine("First name: "); s->last_name=Utils::ReadLine("Last name: "); s->email=Utils::ReadLine("Email: "); s->password_hash=Utils::ReadLine("Temporary password: "); s->program_id=Utils::ReadInt("Program ID: "); s->admission_date=DateTime::Today; s->expected_graduation_year=Utils::ReadInt("Expected graduation year: "); s->academic_level="100"; s->enrollment_status="Active"; Console::WriteLine(finance->RegisterStudent(s)?"Student created.":"Could not create student.");
         }
         else if(choice==0) done=true;
         Utils::Pause();
@@ -79,9 +79,9 @@ int main(array<String^>^ args) {
     ReportGenerator^ reports=gcnew ReportGenerator(db);
     Person^ current=nullptr;
     for(int attempt=1;attempt<=3&&current==nullptr;attempt++) {
-        String^ username=Utils::ReadLine("Username: ");
+        String^ email=Utils::ReadLine("Email: ");
         String^ password=Utils::ReadLine("Password: ");
-        current=auth->Login(username,password);
+        current=auth->Login(email,password);
         if(current==nullptr) Console::WriteLine("Login failed or the account is inactive. Attempts left: {0}",3-attempt);
     }
     if(current!=nullptr) {

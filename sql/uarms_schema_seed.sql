@@ -1,16 +1,14 @@
--- UARMS demo accounts (SHA-256): admin / Admin123!, faculty1 / Faculty123!, student1 / Student123!
+-- UARMS demo accounts (SHA-256): admin@uarms.edu / Admin123!, faculty1@uarms.edu / Faculty123!, kofi@uarms.edu / Student123!
 -- This seed database is for coursework demonstrations. Change demo passwords before real use.
 DROP DATABASE IF EXISTS uarms_db;
 CREATE DATABASE uarms_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE uarms_db;
 
 CREATE TABLE person (
-  person_id INT AUTO_INCREMENT PRIMARY KEY, title VARCHAR(20), first_name VARCHAR(60) NOT NULL,
-  middle_name VARCHAR(60), last_name VARCHAR(60) NOT NULL, date_of_birth DATE,
+  person_id INT AUTO_INCREMENT PRIMARY KEY, first_name VARCHAR(60) NOT NULL,
+  last_name VARCHAR(60) NOT NULL, date_of_birth DATE,
   gender VARCHAR(20), nationality VARCHAR(60), email VARCHAR(120) NOT NULL UNIQUE,
-  phone VARCHAR(30), street_address VARCHAR(160), digital_address VARCHAR(80), city VARCHAR(60),
-  region VARCHAR(60), country VARCHAR(60), emergency_contact_name VARCHAR(120),
-  emergency_contact_phone VARCHAR(30), username VARCHAR(60) NOT NULL UNIQUE,
+  phone VARCHAR(30),
   password_hash CHAR(64) NOT NULL, user_role ENUM('Student','Faculty','Admin') NOT NULL,
   account_status ENUM('Active','Inactive','Suspended') NOT NULL DEFAULT 'Active'
 );
@@ -31,8 +29,7 @@ CREATE TABLE student (
   student_id INT AUTO_INCREMENT PRIMARY KEY, person_id INT NOT NULL UNIQUE,
   program_id INT NOT NULL, admission_date DATE NOT NULL, expected_graduation_year INT NOT NULL,
   academic_level VARCHAR(30), enrollment_status VARCHAR(30) NOT NULL DEFAULT 'Active',
-  previous_school VARCHAR(120), entry_qualification VARCHAR(120), guardian_name VARCHAR(120),
-  guardian_phone VARCHAR(30), financial_aid_status VARCHAR(30), cgpa DECIMAL(4,2) NOT NULL DEFAULT 0,
+  cgpa DECIMAL(4,2) NOT NULL DEFAULT 0,
   CHECK (cgpa BETWEEN 0 AND 4),
   FOREIGN KEY (person_id) REFERENCES person(person_id) ON DELETE CASCADE,
   FOREIGN KEY (program_id) REFERENCES program(program_id) ON DELETE RESTRICT,
@@ -41,16 +38,15 @@ CREATE TABLE student (
 CREATE TABLE faculty (
   faculty_id INT AUTO_INCREMENT PRIMARY KEY, person_id INT NOT NULL UNIQUE,
   department_id INT NOT NULL, academic_rank VARCHAR(50), specialization VARCHAR(100),
-  employment_type VARCHAR(40), employment_date DATE, date_available DATE,
-  years_of_experience INT DEFAULT 0, highest_education VARCHAR(80), university_attended VARCHAR(120),
+  employment_date DATE,
   office_location VARCHAR(100), employment_status VARCHAR(30) NOT NULL DEFAULT 'Active',
   FOREIGN KEY (person_id) REFERENCES person(person_id) ON DELETE CASCADE,
   FOREIGN KEY (department_id) REFERENCES department(department_id) ON DELETE RESTRICT
 );
 CREATE TABLE admin (
   admin_id INT AUTO_INCREMENT PRIMARY KEY, person_id INT NOT NULL UNIQUE,
-  department_id INT NOT NULL, office_or_department VARCHAR(100), role_or_position VARCHAR(80),
-  access_level VARCHAR(30), employment_type VARCHAR(40), employment_date DATE,
+  department_id INT NOT NULL, role_or_position VARCHAR(80),
+  access_level VARCHAR(30),
   employment_status VARCHAR(30) NOT NULL DEFAULT 'Active',
   FOREIGN KEY (person_id) REFERENCES person(person_id) ON DELETE CASCADE,
   FOREIGN KEY (department_id) REFERENCES department(department_id) ON DELETE RESTRICT
@@ -62,12 +58,6 @@ CREATE TABLE course (
   course_code VARCHAR(20) NOT NULL UNIQUE, course_title VARCHAR(120) NOT NULL,
   credit_hours INT NOT NULL, description TEXT, academic_level VARCHAR(30), is_active BOOLEAN NOT NULL DEFAULT TRUE,
   CHECK (credit_hours > 0), FOREIGN KEY (department_id) REFERENCES department(department_id) ON DELETE RESTRICT
-);
-CREATE TABLE program_course (
-  program_id INT NOT NULL, course_id INT NOT NULL, course_type VARCHAR(30) NOT NULL,
-  recommended_semester INT NOT NULL, PRIMARY KEY (program_id, course_id),
-  FOREIGN KEY (program_id) REFERENCES program(program_id) ON DELETE CASCADE,
-  FOREIGN KEY (course_id) REFERENCES course(course_id) ON DELETE CASCADE
 );
 CREATE TABLE semester (
   semester_id INT AUTO_INCREMENT PRIMARY KEY, academic_year VARCHAR(20) NOT NULL,
@@ -141,40 +131,37 @@ INSERT INTO course VALUES
 (8,3,'ENG101','Engineering Mathematics',3,'Engineering math','100',TRUE),
 (9,3,'ENG201','Circuit Analysis',3,'Electrical circuits','200',TRUE),
 (10,1,'CS301','Software Engineering',3,'Software process','300',TRUE);
-INSERT INTO program_course VALUES
-(1,1,'Core',1),(1,2,'Core',2),(1,3,'Core',3),(1,4,'Elective',4),(1,10,'Core',5),
-(2,1,'Core',1),(2,3,'Core',3),(2,5,'Core',2),(3,6,'Core',1),(3,7,'Core',3),(4,8,'Core',1),(4,9,'Core',3);
 INSERT INTO semester VALUES
 (1,'2025/2026','First Semester','2025-09-01','2025-12-20','2025-09-20',FALSE),
 (2,'2026/2027','First Semester','2026-09-01','2026-12-20','2026-12-15',TRUE);
-INSERT INTO person (person_id,first_name,last_name,email,username,password_hash,user_role) VALUES
-(1,'System','Administrator','admin@uarms.edu','admin','3eb3fe66b31e3b4d10fa70b5cad49c7112294af6ae4e476a1c405155d45aa121','Admin'),
-(2,'Ama','Mensah','ama@uarms.edu','faculty1','61134d6ccb23f8ac7c2a0f7fcbc1fab0291353e7836c28b83c7ff079a7c91de3','Faculty'),
-(3,'Kojo','Owusu','kojo@uarms.edu','faculty2','61134d6ccb23f8ac7c2a0f7fcbc1fab0291353e7836c28b83c7ff079a7c91de3','Faculty'),
-(4,'Esi','Boateng','esi@uarms.edu','faculty3','61134d6ccb23f8ac7c2a0f7fcbc1fab0291353e7836c28b83c7ff079a7c91de3','Faculty'),
-(5,'Kofi','Asare','kofi@uarms.edu','student1','cb2433073edb25ca77f0445dcdbd7e7c568196eef1cd54da7228ddd227240e2e','Student'),
-(6,'Abena','Amoah','abena@uarms.edu','student2','cb2433073edb25ca77f0445dcdbd7e7c568196eef1cd54da7228ddd227240e2e','Student'),
-(7,'Yaw','Adjei','yaw@uarms.edu','student3','cb2433073edb25ca77f0445dcdbd7e7c568196eef1cd54da7228ddd227240e2e','Student'),
-(8,'Akosua','Frimpong','akosua@uarms.edu','student4','cb2433073edb25ca77f0445dcdbd7e7c568196eef1cd54da7228ddd227240e2e','Student'),
-(9,'Kwame','Darko','kwame@uarms.edu','student5','cb2433073edb25ca77f0445dcdbd7e7c568196eef1cd54da7228ddd227240e2e','Student'),
-(10,'Adwoa','Osei','adwoa@uarms.edu','student6','cb2433073edb25ca77f0445dcdbd7e7c568196eef1cd54da7228ddd227240e2e','Student'),
-(11,'Nana','Tetteh','nana@uarms.edu','student7','cb2433073edb25ca77f0445dcdbd7e7c568196eef1cd54da7228ddd227240e2e','Student'),
-(12,'Efua','Sarpong','efua@uarms.edu','student8','cb2433073edb25ca77f0445dcdbd7e7c568196eef1cd54da7228ddd227240e2e','Student');
+INSERT INTO person (person_id,first_name,last_name,email,password_hash,user_role) VALUES
+(1,'System','Administrator','admin@uarms.edu','3eb3fe66b31e3b4d10fa70b5cad49c7112294af6ae4e476a1c405155d45aa121','Admin'),
+(2,'Ama','Mensah','faculty1@uarms.edu','61134d6ccb23f8ac7c2a0f7fcbc1fab0291353e7836c28b83c7ff079a7c91de3','Faculty'),
+(3,'Kojo','Owusu','faculty2@uarms.edu','61134d6ccb23f8ac7c2a0f7fcbc1fab0291353e7836c28b83c7ff079a7c91de3','Faculty'),
+(4,'Esi','Boateng','faculty3@uarms.edu','61134d6ccb23f8ac7c2a0f7fcbc1fab0291353e7836c28b83c7ff079a7c91de3','Faculty'),
+(5,'Kofi','Asare','kofi@uarms.edu','cb2433073edb25ca77f0445dcdbd7e7c568196eef1cd54da7228ddd227240e2e','Student'),
+(6,'Abena','Amoah','abena@uarms.edu','cb2433073edb25ca77f0445dcdbd7e7c568196eef1cd54da7228ddd227240e2e','Student'),
+(7,'Yaw','Adjei','yaw@uarms.edu','cb2433073edb25ca77f0445dcdbd7e7c568196eef1cd54da7228ddd227240e2e','Student'),
+(8,'Akosua','Frimpong','akosua@uarms.edu','cb2433073edb25ca77f0445dcdbd7e7c568196eef1cd54da7228ddd227240e2e','Student'),
+(9,'Kwame','Darko','kwame@uarms.edu','cb2433073edb25ca77f0445dcdbd7e7c568196eef1cd54da7228ddd227240e2e','Student'),
+(10,'Adwoa','Osei','adwoa@uarms.edu','cb2433073edb25ca77f0445dcdbd7e7c568196eef1cd54da7228ddd227240e2e','Student'),
+(11,'Nana','Tetteh','nana@uarms.edu','cb2433073edb25ca77f0445dcdbd7e7c568196eef1cd54da7228ddd227240e2e','Student'),
+(12,'Efua','Sarpong','efua@uarms.edu','cb2433073edb25ca77f0445dcdbd7e7c568196eef1cd54da7228ddd227240e2e','Student');
 INSERT INTO faculty VALUES
-(1,2,1,'Senior Lecturer','Software','Full-time','2019-09-01','2019-09-01',8,'MSc','UG','A101','Active'),
-(2,3,2,'Lecturer','Accounting','Full-time','2020-09-01','2020-09-01',6,'MSc','KNUST','B102','Active'),
-(3,4,3,'Lecturer','Electrical','Full-time','2021-09-01','2021-09-01',5,'MSc','KNUST','C103','Active');
-INSERT INTO admin VALUES (1,1,1,'Registry','System Administrator','Full','Full-time','2020-01-01','Active');
+(1,2,1,'Senior Lecturer','Software','2019-09-01','A101','Active'),
+(2,3,2,'Lecturer','Accounting','2020-09-01','B102','Active'),
+(3,4,3,'Lecturer','Electrical','2021-09-01','C103','Active');
+INSERT INTO admin VALUES (1,1,1,'System Administrator','Full','Active');
 UPDATE department SET head_of_department_id=1 WHERE department_id=1;
 INSERT INTO student VALUES
-(1,5,1,'2022-09-01',2026,'400','Active','Central High','WASSCE','Ama Asare','020000001','None',3.80),
-(2,6,1,'2022-09-01',2026,'400','Active','North High','WASSCE','Kofi Amoah','020000002','None',3.20),
-(3,7,2,'2022-09-01',2026,'400','Active','West High','WASSCE','Esi Adjei','020000003','None',2.70),
-(4,8,3,'2022-09-01',2026,'400','Active','East High','WASSCE','Yaw Frimpong','020000004','None',2.20),
-(5,9,4,'2022-09-01',2026,'400','Active','South High','WASSCE','Akua Darko','020000005','None',1.80),
-(6,10,1,'2024-09-01',2028,'200','Active','Central High','WASSCE','Kojo Osei','020000006','Partial',3.10),
-(7,11,2,'2024-09-01',2028,'200','Active','North High','WASSCE','Ama Tetteh','020000007','None',2.90),
-(8,12,4,'2024-09-01',2028,'200','Active','East High','WASSCE','Kofi Sarpong','020000008','None',2.50);
+(1,5,1,'2022-09-01',2026,'400','Active',3.80),
+(2,6,1,'2022-09-01',2026,'400','Active',3.20),
+(3,7,2,'2022-09-01',2026,'400','Active',2.70),
+(4,8,3,'2022-09-01',2026,'400','Active',2.20),
+(5,9,4,'2022-09-01',2026,'400','Active',1.80),
+(6,10,1,'2024-09-01',2028,'200','Active',3.10),
+(7,11,2,'2024-09-01',2028,'200','Active',2.90),
+(8,12,4,'2024-09-01',2028,'200','Active',2.50);
 INSERT INTO faculty_course VALUES (1,1,1),(1,2,1),(1,3,1),(2,6,1),(2,7,1),(3,8,1),(3,9,1);
 INSERT INTO enrollment VALUES
 (1,1,1,1,'2025-09-05','Completed'),(2,1,2,1,'2025-09-05','Completed'),

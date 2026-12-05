@@ -13,11 +13,6 @@ public:
     property int expected_graduation_year;
     property System::String^ academic_level;
     property System::String^ enrollment_status;
-    property System::String^ previous_school;
-    property System::String^ entry_qualification;
-    property System::String^ guardian_name;
-    property System::String^ guardian_phone;
-    property System::String^ financial_aid_status;
     property double cgpa;
 
     Student();

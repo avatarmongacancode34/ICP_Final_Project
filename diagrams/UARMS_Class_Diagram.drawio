@@ -14,7 +14,7 @@
         <mxCell id="person" value="Person {abstract}" style="swimlane;fontStyle=3;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
           <mxGeometry x="640" y="40" width="260" height="421" as="geometry"/>
         </mxCell>
-        <mxCell id="person_a" value="- person_id: int [PK]&lt;br&gt;- title: string&lt;br&gt;- first_name: string&lt;br&gt;- middle_name: string&lt;br&gt;- last_name: string&lt;br&gt;- date_of_birth: date&lt;br&gt;- gender: string&lt;br&gt;- nationality: string&lt;br&gt;- email: string&lt;br&gt;- phone: string&lt;br&gt;- street_address: string&lt;br&gt;- digital_address: string&lt;br&gt;- city: string&lt;br&gt;- region: string&lt;br&gt;- country: string&lt;br&gt;- emergency_contact_name: string&lt;br&gt;- emergency_contact_phone: string&lt;br&gt;- username: string&lt;br&gt;- password_hash: string&lt;br&gt;- user_role: string&lt;br&gt;- account_status: string" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="person">
+        <mxCell id="person_a" value="- person_id: int [PK]&lt;br&gt;- first_name: string&lt;br&gt;- last_name: string&lt;br&gt;- date_of_birth: date&lt;br&gt;- gender: string&lt;br&gt;- nationality: string&lt;br&gt;- email: string&lt;br&gt;- phone: string&lt;br&gt;- password_hash: string&lt;br&gt;- user_role: string&lt;br&gt;- account_status: string" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="person">
           <mxGeometry y="26" width="260" height="321" as="geometry"/>
         </mxCell>
         <mxCell id="person_s" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" vertex="1" parent="person">
@@ -28,7 +28,7 @@
         <mxCell id="student" value="Student" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
           <mxGeometry x="40" y="520" width="250" height="286" as="geometry"/>
         </mxCell>
-        <mxCell id="student_a" value="- student_id: int [PK]&lt;br&gt;- person_id: int [FK]&lt;br&gt;- program_id: int [FK]&lt;br&gt;- admission_date: date&lt;br&gt;- expected_graduation_year: int&lt;br&gt;- academic_level: string&lt;br&gt;- enrollment_status: string&lt;br&gt;- previous_school: string&lt;br&gt;- entry_qualification: string&lt;br&gt;- guardian_name: string&lt;br&gt;- guardian_phone: string&lt;br&gt;- financial_aid_status: string&lt;br&gt;- cgpa: decimal" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="student">
+        <mxCell id="student_a" value="- student_id: int [PK]&lt;br&gt;- person_id: int [FK]&lt;br&gt;- program_id: int [FK]&lt;br&gt;- admission_date: date&lt;br&gt;- expected_graduation_year: int&lt;br&gt;- academic_level: string&lt;br&gt;- enrollment_status: string&lt;br&gt;- cgpa: decimal" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="student">
           <mxGeometry y="26" width="250" height="201" as="geometry"/>
         </mxCell>
         <mxCell id="student_s" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" vertex="1" parent="student">
@@ -56,7 +56,7 @@
         <mxCell id="faculty" value="Faculty" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
           <mxGeometry x="640" y="520" width="250" height="286" as="geometry"/>
         </mxCell>
-        <mxCell id="faculty_a" value="- faculty_id: int [PK]&lt;br&gt;- person_id: int [FK]&lt;br&gt;- department_id: int [FK]&lt;br&gt;- academic_rank: string&lt;br&gt;- specialization: string&lt;br&gt;- employment_type: string&lt;br&gt;- employment_date: date&lt;br&gt;- date_available: date&lt;br&gt;- years_of_experience: int&lt;br&gt;- highest_education: string&lt;br&gt;- university_attended: string&lt;br&gt;- office_location: string&lt;br&gt;- employment_status: string" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="faculty">
+        <mxCell id="faculty_a" value="- faculty_id: int [PK]&lt;br&gt;- person_id: int [FK]&lt;br&gt;- department_id: int [FK]&lt;br&gt;- academic_rank: string&lt;br&gt;- specialization: string&lt;br&gt;- employment_date: date&lt;br&gt;- office_location: string&lt;br&gt;- employment_status: string" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="faculty">
           <mxGeometry y="26" width="250" height="201" as="geometry"/>
         </mxCell>
         <mxCell id="faculty_s" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" vertex="1" parent="faculty">
@@ -84,7 +84,7 @@
         <mxCell id="admin" value="Admin" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
           <mxGeometry x="1240" y="520" width="250" height="226" as="geometry"/>
         </mxCell>
-        <mxCell id="admin_a" value="- admin_id: int [PK]&lt;br&gt;- person_id: int [FK]&lt;br&gt;- department_id: int [FK]&lt;br&gt;- office_or_department: string&lt;br&gt;- role_or_position: string&lt;br&gt;- access_level: string&lt;br&gt;- employment_type: string&lt;br&gt;- employment_date: date&lt;br&gt;- employment_status: string" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="admin">
+        <mxCell id="admin_a" value="- admin_id: int [PK]&lt;br&gt;- person_id: int [FK]&lt;br&gt;- department_id: int [FK]&lt;br&gt;- role_or_position: string&lt;br&gt;- access_level: string&lt;br&gt;- employment_status: string" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="admin">
           <mxGeometry y="26" width="250" height="141" as="geometry"/>
         </mxCell>
         <mxCell id="admin_s" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" vertex="1" parent="admin">
@@ -184,14 +184,6 @@
         </mxCell>
         <mxCell id="grade_m" value="+ calculateTotal(): decimal&lt;br&gt;+ computeLetterGrade(): string" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="grade">
           <mxGeometry y="175" width="250" height="36" as="geometry"/>
-        </mxCell>
-
-        <!-- Program_Course -->
-        <mxCell id="pc" value="Program_Course" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
-          <mxGeometry x="940" y="1200" width="250" height="92" as="geometry"/>
-        </mxCell>
-        <mxCell id="pc_a" value="- program_id: int [PK, FK]&lt;br&gt;- course_id: int [PK, FK]&lt;br&gt;- course_type: string&lt;br&gt;- recommended_semester: int" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="pc">
-          <mxGeometry y="26" width="250" height="66" as="geometry"/>
         </mxCell>
 
         <!-- ============ RELATIONSHIPS ============ -->
@@ -413,30 +405,6 @@
         </mxCell>
         <mxCell id="e18b" value="*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e18">
           <mxGeometry x="0.7" relative="1" as="geometry"><mxPoint x="12" as="offset"/></mxGeometry>
-        </mxCell>
-
-        <!-- Program_Course * to 1 Course -->
-        <mxCell id="e19" value="links" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=none;fontSize=10;labelBackgroundColor=#ffffff;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="pc" target="course">
-          <mxGeometry relative="1" as="geometry"/>
-        </mxCell>
-        <mxCell id="e19a" value="*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e19">
-          <mxGeometry x="-0.7" relative="1" as="geometry"><mxPoint x="12" as="offset"/></mxGeometry>
-        </mxCell>
-        <mxCell id="e19b" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e19">
-          <mxGeometry x="0.7" relative="1" as="geometry"><mxPoint x="12" as="offset"/></mxGeometry>
-        </mxCell>
-
-        <!-- Program_Course * to 1 Program -->
-        <mxCell id="e20" value="links" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=none;fontSize=10;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="pc" target="program">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points"><mxPoint x="1215" y="1246"/><mxPoint x="1215" y="123"/></Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="e20a" value="*" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e20">
-          <mxGeometry x="-0.95" relative="1" as="geometry"><mxPoint y="-10" as="offset"/></mxGeometry>
-        </mxCell>
-        <mxCell id="e20b" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e20">
-          <mxGeometry x="0.95" relative="1" as="geometry"><mxPoint y="-10" as="offset"/></mxGeometry>
         </mxCell>
 
       </root>

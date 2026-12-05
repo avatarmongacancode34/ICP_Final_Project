@@ -13,8 +13,8 @@ private:
 public:
     // Stores the shared database connection.
     AuthService(DatabaseManager^ dbManager);
-    // Verifies a username and password and returns its role object.
-    Person^ Login(System::String^ username, System::String^ password);
+    // Verifies an email and password and returns its role object.
+    Person^ Login(System::String^ email, System::String^ password);
     // Clears the current user session.
     void Logout();
     // Returns the current user, if one is logged in.

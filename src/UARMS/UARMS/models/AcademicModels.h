@@ -63,21 +63,6 @@ public:
     }
 };
 
-public ref class ProgramCourse {
-public:
-    property int program_id;
-    property int course_id;
-    property System::String^ course_type;
-    property int recommended_semester;
-
-    ProgramCourse() {
-        program_id = 0;
-        course_id = 0;
-        course_type = System::String::Empty;
-        recommended_semester = 0;
-    }
-};
-
 public ref class FacultyCourse {
 public:
     property int faculty_id;

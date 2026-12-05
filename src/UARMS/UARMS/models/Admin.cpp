@@ -8,10 +8,8 @@ Admin::Admin() {
     user_role = "Admin";
     admin_id = 0;
     department_id = 0;
-    office_or_department = String::Empty;
     role_or_position = String::Empty;
     access_level = String::Empty;
-    employment_type = String::Empty;
     employment_status = String::Empty;
 }
 

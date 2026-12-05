@@ -10,10 +10,6 @@ Faculty::Faculty() {
     department_id = 0;
     academic_rank = String::Empty;
     specialization = String::Empty;
-    employment_type = String::Empty;
-    years_of_experience = 0;
-    highest_education = String::Empty;
-    university_attended = String::Empty;
     office_location = String::Empty;
     employment_status = String::Empty;
 }
