@@ -44,5 +44,18 @@ bool Utils::IsScoreInRange(double score, double minVal, double maxVal) {
     return score >= minVal && score <= maxVal;
 }
 
+int Utils::ReadInt(String^ prompt) {
+    int value;
+    while (true) {
+        Console::Write(prompt);
+        if (Int32::TryParse(Console::ReadLine(), value)) return value;
+        Console::WriteLine("Enter a whole number.");
+    }
+}
+
+String^ Utils::ReadLine(String^ prompt) { Console::Write(prompt); return Console::ReadLine(); }
+void Utils::Pause() { Console::WriteLine("Press Enter to continue."); Console::ReadLine(); }
+void Utils::PrintSeparator() { Console::WriteLine("------------------------------------------------------------"); }
+
 }
 
