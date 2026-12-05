@@ -4,11 +4,12 @@ using namespace System;
 using namespace System::Data;
 using namespace MySql::Data::MySqlClient;
 
+#include "../utils/Config.h"
+
 namespace UARMS {
 
 DatabaseManager::DatabaseManager() {
-    // TODO: Build default connection string from utils/Config.h
-    connectionString = String::Empty;
+    connectionString = Config::GetConnectionString();
     connection = nullptr;
     activeTransaction = nullptr;
 }
@@ -24,15 +25,20 @@ DatabaseManager::~DatabaseManager() {
 }
 
 bool DatabaseManager::Connect() {
-    // TODO: Create and open MySqlConnection using connectionString
-    return false;
+    try {
+        if (connectionString == nullptr || connectionString->Length == 0) return false;
+        connection = gcnew MySqlConnection(connectionString);
+        connection->Open();
+        return true;
+    }
+    catch (MySqlException^) {
+        Console::WriteLine("Could not connect to the database. Check Config.h and MySQL.");
+        return false;
+    }
 }
 
 void DatabaseManager::Disconnect() {
-    // TODO: Close and dispose MySqlConnection if open
-    if (connection != nullptr && connection->State == ConnectionState::Open) {
-        connection->Close();
-    }
+    if (connection != nullptr) { connection->Close(); connection->Dispose(); connection = nullptr; }
     activeTransaction = nullptr;
 }
 
@@ -45,30 +51,54 @@ MySqlConnection^ DatabaseManager::GetConnection() {
 }
 
 int DatabaseManager::ExecuteNonQuery(String^ query) {
-    // TODO: Run INSERT/UPDATE/DELETE command using MySqlCommand
-    (void)query;
-    return 0;
+    return ExecuteNonQuery(query, gcnew array<Object^>(0));
+}
+
+int DatabaseManager::ExecuteNonQuery(String^ query, array<Object^>^ values) {
+    try {
+        if (!IsConnected()) return -1;
+        MySqlCommand^ command = gcnew MySqlCommand(query, connection);
+        if (activeTransaction != nullptr) command->Transaction = activeTransaction;
+        for (int i = 0; i < values->Length; i++) {
+            Object^ value = values[i] == nullptr ? DBNull::Value : values[i];
+            command->Parameters->AddWithValue(String::Format("@p{0}", i), value);
+        }
+        return command->ExecuteNonQuery();
+    }
+    catch (MySqlException^) { Console::WriteLine("Database update failed. Check the values and related records."); return -1; }
 }
 
 MySqlDataReader^ DatabaseManager::ExecuteReader(String^ query) {
-    // TODO: Run SELECT query and return MySqlDataReader^
-    (void)query;
-    return nullptr;
+    return ExecuteReader(query, gcnew array<Object^>(0));
+}
+
+MySqlDataReader^ DatabaseManager::ExecuteReader(String^ query, array<Object^>^ values) {
+    try {
+        if (!IsConnected()) return nullptr;
+        MySqlCommand^ command = gcnew MySqlCommand(query, connection);
+        if (activeTransaction != nullptr) command->Transaction = activeTransaction;
+        for (int i = 0; i < values->Length; i++) {
+            Object^ value = values[i] == nullptr ? DBNull::Value : values[i];
+            command->Parameters->AddWithValue(String::Format("@p{0}", i), value);
+        }
+        return command->ExecuteReader();
+    }
+    catch (MySqlException^) { Console::WriteLine("Could not read from the database."); return nullptr; }
 }
 
 bool DatabaseManager::BeginTransaction() {
-    // TODO: Call connection->BeginTransaction() and store activeTransaction
-    return false;
+    try { if (!IsConnected() || activeTransaction != nullptr) return false; activeTransaction = connection->BeginTransaction(); return true; }
+    catch (MySqlException^) { Console::WriteLine("Could not start database transaction."); return false; }
 }
 
 bool DatabaseManager::CommitTransaction() {
-    // TODO: Commit activeTransaction and reset handle
-    return false;
+    try { if (activeTransaction == nullptr) return false; activeTransaction->Commit(); activeTransaction = nullptr; return true; }
+    catch (MySqlException^) { Console::WriteLine("Could not save database transaction."); return false; }
 }
 
 bool DatabaseManager::RollbackTransaction() {
-    // TODO: Roll back activeTransaction and reset handle
-    return false;
+    try { if (activeTransaction == nullptr) return false; activeTransaction->Rollback(); activeTransaction = nullptr; return true; }
+    catch (MySqlException^) { Console::WriteLine("Could not undo database transaction."); activeTransaction = nullptr; return false; }
 }
 
 }
