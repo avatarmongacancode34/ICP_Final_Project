@@ -1,19 +1,18 @@
+#include "core/DatabaseManager.h"
+
 using namespace System;
+using namespace UARMS;
 
 [STAThread]
 int main(array<String^>^ args) {
-    (void)args;
+    if (DatabaseManager::TestConnection()) {
+        Console::WriteLine("Database connected successfully!");
+    }
+    else {
+        Console::WriteLine("Database connection failed.");
+    }
 
-    Console::WriteLine("======================================================");
-    Console::WriteLine("  University Academic Record Management System (UARMS)");
-    Console::WriteLine("  C++/CLI (.NET Framework) starter build succeeded!");
-    Console::WriteLine("======================================================");
-
-    // TODO: Enable Windows Forms visual styles and launch LoginForm:
-    // Application::EnableVisualStyles();
-    // Application::SetCompatibleTextRenderingDefault(false);
-    // Application::Run(gcnew UARMS::LoginForm());
-
+    Console::WriteLine("Press Enter to exit...");
+    Console::ReadLine();
     return 0;
 }
-
