@@ -136,10 +136,6 @@
     <ClCompile Include="frmLogin.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="core\DatabaseManager.cpp" />
-    <ClCompile Include="core\Person.cpp" />
-    <ClCompile Include="models\Admin.cpp" />
-    <ClCompile Include="models\Faculty.cpp" />
-    <ClCompile Include="models\Student.cpp" />
     <ClCompile Include="services\AcademicService.cpp" />
     <ClCompile Include="services\AuthService.cpp" />
     <ClCompile Include="services\ReportGenerator.cpp" />
@@ -155,7 +151,16 @@
     </ClInclude>
     <ClInclude Include="models\AcademicModels.h" />
     <ClInclude Include="models\Admin.h" />
+    <ClInclude Include="models\Course.h" />
+    <ClInclude Include="models\Department.h" />
+    <ClInclude Include="models\Enrollment.h" />
     <ClInclude Include="models\Faculty.h" />
+    <ClInclude Include="models\FacultyCourse.h" />
+    <ClInclude Include="models\Fee.h" />
+    <ClInclude Include="models\Grade.h" />
+    <ClInclude Include="models\Payment.h" />
+    <ClInclude Include="models\Program.h" />
+    <ClInclude Include="models\Semester.h" />
     <ClInclude Include="models\Student.h" />
     <ClInclude Include="services\AcademicService.h" />
     <ClInclude Include="services\AuthService.h" />
