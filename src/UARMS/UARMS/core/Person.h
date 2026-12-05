@@ -30,6 +30,7 @@ public:
 
     // Pure virtual method implemented by Student, Faculty, and Admin
     virtual System::String^ GetRole() = 0;
+    virtual void displayMenu();
 
     bool VerifyPassword(System::String^ password);
     System::String^ GetFullName();

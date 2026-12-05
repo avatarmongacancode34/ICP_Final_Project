@@ -1,4 +1,5 @@
 #include "Person.h"
+#include "../utils/Utils.h"
 
 using namespace System;
 
@@ -28,10 +29,10 @@ Person::Person() {
 }
 
 bool Person::VerifyPassword(String^ password) {
-    // TODO: Hash password via Utils::HashPassword and compare with password_hash
-    (void)password;
-    return false;
+    return Utils::VerifyPasswordHash(password, password_hash);
 }
+
+void Person::displayMenu() { Console::WriteLine("Signed in as {0}", GetRole()); }
 
 String^ Person::GetFullName() {
     if (String::IsNullOrWhiteSpace(middle_name)) {
