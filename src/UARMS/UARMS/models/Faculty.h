@@ -3,16 +3,15 @@
 
 namespace UARMS {
 
-public ref class Faculty : public Person {
-public:
-    // person_id is inherited from Person
-    property int faculty_id;
-    property int department_id;
-    property System::String^ academic_rank;
-    property System::String^ specialization;
-    property System::DateTime employment_date;
-    property System::String^ office_location;
-    property System::String^ employment_status;
+    public ref class Faculty : public Person {
+    private:
+        int faculty_id;
+        int department_id;
+        String^ academic_rank;
+        String^ specialization;
+        DateTime employment_date;
+        String^ office_location;
+        String^ employment_status;
 
     public:
         Faculty() : Person() {
@@ -26,11 +25,13 @@ public:
             UserRole = "Faculty";
         }
 
-    virtual System::String^ GetRole() override;
-    virtual void displayMenu() override;
-    bool AssignGrade(int enrollmentId);
-    void ViewAssignedCourses();
-};
+        property int FacultyId { int get() { return faculty_id; } void set(int v) { faculty_id = v; } }
+        property int DepartmentId { int get() { return department_id; } void set(int v) { department_id = v; } }
+        property String^ AcademicRank { String^ get() { return academic_rank; } void set(String^ v) { academic_rank = v; } }
+        property String^ Specialization { String^ get() { return specialization; } void set(String^ v) { specialization = v; } }
+        property DateTime EmploymentDate { DateTime get() { return employment_date; } void set(DateTime v) { employment_date = v; } }
+        property String^ OfficeLocation { String^ get() { return office_location; } void set(String^ v) { office_location = v; } }
+        property String^ EmploymentStatus { String^ get() { return employment_status; } void set(String^ v) { employment_status = v; } }
 
         virtual String^ getRole() override {
             return "Faculty";

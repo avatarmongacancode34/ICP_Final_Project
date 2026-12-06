@@ -3,16 +3,27 @@
 
 namespace UARMS {
 
-public ref class Student : public Person {
-public:
-    // person_id is inherited from Person
-    property int student_id;
-    property int program_id;
-    property System::DateTime admission_date;
-    property int expected_graduation_year;
-    property System::String^ academic_level;
-    property System::String^ enrollment_status;
-    property double cgpa;
+    public ref class Student : public Person {
+    private:
+        int student_id;
+        int program_id;
+        DateTime admission_date;
+        int expected_graduation_year;
+        String^ academic_level;
+        String^ enrollment_status;
+        double cgpa;
+
+    public:
+        Student() : Person() {
+            student_id = 0;
+            program_id = 0;
+            admission_date = DateTime::MinValue;
+            expected_graduation_year = 0;
+            academic_level = "100";
+            enrollment_status = "Active";
+            cgpa = 0.0;
+            UserRole = "Student";
+        }
 
         property int StudentId { int get() { return student_id; } void set(int v) { student_id = v; } }
         property int ProgramId { int get() { return program_id; } void set(int v) { program_id = v; } }
@@ -22,11 +33,9 @@ public:
         property String^ EnrollmentStatus { String^ get() { return enrollment_status; } void set(String^ v) { enrollment_status = v; } }
         property double CGPA { double get() { return cgpa; } void set(double v) { cgpa = v; } }
 
-    virtual System::String^ GetRole() override;
-    virtual void displayMenu() override;
-    bool RegisterCourse(int courseId);
-    void ViewTranscript();
-};
+        virtual String^ getRole() override {
+            return "Student";
+        }
 
         virtual void displayMenu() override {
         }

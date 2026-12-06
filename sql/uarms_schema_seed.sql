@@ -1,186 +1,273 @@
--- UARMS demo accounts (SHA-256): admin@uarms.edu / Admin123!, faculty1@uarms.edu / Faculty123!, kofi@uarms.edu / Student123!
--- This seed database is for coursework demonstrations. Change demo passwords before real use.
-DROP DATABASE IF EXISTS uarms_db;
-CREATE DATABASE uarms_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE IF NOT EXISTS uarms_db;
 USE uarms_db;
 
+SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS payment;
+DROP TABLE IF EXISTS fee;
+DROP TABLE IF EXISTS grade;
+DROP TABLE IF EXISTS enrollment;
+DROP TABLE IF EXISTS faculty_course;
+DROP TABLE IF EXISTS program_course;
+DROP TABLE IF EXISTS course;
+DROP TABLE IF EXISTS semester;
+DROP TABLE IF EXISTS student;
+DROP TABLE IF EXISTS admin;
+DROP TABLE IF EXISTS faculty;
+DROP TABLE IF EXISTS program;
+DROP TABLE IF EXISTS department;
+DROP TABLE IF EXISTS person;
+SET FOREIGN_KEY_CHECKS = 1;
+
+-- 1. person (11 columns)
 CREATE TABLE person (
-  person_id INT AUTO_INCREMENT PRIMARY KEY, first_name VARCHAR(60) NOT NULL,
-  last_name VARCHAR(60) NOT NULL, date_of_birth DATE,
-  gender VARCHAR(20), nationality VARCHAR(60), email VARCHAR(120) NOT NULL UNIQUE,
-  phone VARCHAR(30),
-  password_hash CHAR(64) NOT NULL, user_role ENUM('Student','Faculty','Admin') NOT NULL,
-  account_status ENUM('Active','Inactive','Suspended') NOT NULL DEFAULT 'Active'
-);
-CREATE TABLE department (
-  department_id INT AUTO_INCREMENT PRIMARY KEY, department_name VARCHAR(100) NOT NULL,
-  department_code VARCHAR(20) NOT NULL UNIQUE, head_of_department_id INT NULL,
-  office_location VARCHAR(100)
-);
-CREATE TABLE program (
-  program_id INT AUTO_INCREMENT PRIMARY KEY, department_id INT NOT NULL,
-  program_name VARCHAR(120) NOT NULL, program_code VARCHAR(20) NOT NULL UNIQUE,
-  degree_type VARCHAR(50) NOT NULL, duration_years INT NOT NULL,
-  total_credits_required INT NOT NULL,
-  CHECK (duration_years > 0), CHECK (total_credits_required > 0),
-  FOREIGN KEY (department_id) REFERENCES department(department_id) ON DELETE RESTRICT
-);
-CREATE TABLE student (
-  student_id INT AUTO_INCREMENT PRIMARY KEY, person_id INT NOT NULL UNIQUE,
-  program_id INT NOT NULL, admission_date DATE NOT NULL, expected_graduation_year INT NOT NULL,
-  academic_level VARCHAR(30), enrollment_status VARCHAR(30) NOT NULL DEFAULT 'Active',
-  cgpa DECIMAL(4,2) NOT NULL DEFAULT 0,
-  CHECK (cgpa BETWEEN 0 AND 4),
-  FOREIGN KEY (person_id) REFERENCES person(person_id) ON DELETE CASCADE,
-  FOREIGN KEY (program_id) REFERENCES program(program_id) ON DELETE RESTRICT,
-  INDEX ix_student_program (program_id)
-);
-CREATE TABLE faculty (
-  faculty_id INT AUTO_INCREMENT PRIMARY KEY, person_id INT NOT NULL UNIQUE,
-  department_id INT NOT NULL, academic_rank VARCHAR(50), specialization VARCHAR(100),
-  employment_date DATE,
-  office_location VARCHAR(100), employment_status VARCHAR(30) NOT NULL DEFAULT 'Active',
-  FOREIGN KEY (person_id) REFERENCES person(person_id) ON DELETE CASCADE,
-  FOREIGN KEY (department_id) REFERENCES department(department_id) ON DELETE RESTRICT
-);
-CREATE TABLE admin (
-  admin_id INT AUTO_INCREMENT PRIMARY KEY, person_id INT NOT NULL UNIQUE,
-  department_id INT NOT NULL, role_or_position VARCHAR(80),
-  access_level VARCHAR(30),
-  employment_status VARCHAR(30) NOT NULL DEFAULT 'Active',
-  FOREIGN KEY (person_id) REFERENCES person(person_id) ON DELETE CASCADE,
-  FOREIGN KEY (department_id) REFERENCES department(department_id) ON DELETE RESTRICT
-);
-ALTER TABLE department ADD CONSTRAINT fk_department_head
-  FOREIGN KEY (head_of_department_id) REFERENCES faculty(faculty_id) ON DELETE SET NULL;
-CREATE TABLE course (
-  course_id INT AUTO_INCREMENT PRIMARY KEY, department_id INT NOT NULL,
-  course_code VARCHAR(20) NOT NULL UNIQUE, course_title VARCHAR(120) NOT NULL,
-  credit_hours INT NOT NULL, description TEXT, academic_level VARCHAR(30), is_active BOOLEAN NOT NULL DEFAULT TRUE,
-  CHECK (credit_hours > 0), FOREIGN KEY (department_id) REFERENCES department(department_id) ON DELETE RESTRICT
-);
-CREATE TABLE semester (
-  semester_id INT AUTO_INCREMENT PRIMARY KEY, academic_year VARCHAR(20) NOT NULL,
-  semester_name VARCHAR(40) NOT NULL, start_date DATE NOT NULL, end_date DATE NOT NULL,
-  registration_deadline DATE NOT NULL, is_current BOOLEAN NOT NULL DEFAULT FALSE,
-  UNIQUE (academic_year, semester_name), CHECK (end_date > start_date)
-);
-CREATE TABLE faculty_course (
-  faculty_id INT NOT NULL, course_id INT NOT NULL, semester_id INT NOT NULL,
-  PRIMARY KEY (faculty_id, course_id, semester_id),
-  FOREIGN KEY (faculty_id) REFERENCES faculty(faculty_id) ON DELETE CASCADE,
-  FOREIGN KEY (course_id) REFERENCES course(course_id) ON DELETE RESTRICT,
-  FOREIGN KEY (semester_id) REFERENCES semester(semester_id) ON DELETE CASCADE
-);
-CREATE TABLE enrollment (
-  enrollment_id INT AUTO_INCREMENT PRIMARY KEY, student_id INT NOT NULL,
-  course_id INT NOT NULL, semester_id INT NOT NULL, enrollment_date DATE NOT NULL,
-  enrollment_status ENUM('Enrolled','Completed','Dropped') NOT NULL DEFAULT 'Enrolled',
-  UNIQUE (student_id, course_id, semester_id),
-  FOREIGN KEY (student_id) REFERENCES student(student_id) ON DELETE CASCADE,
-  FOREIGN KEY (course_id) REFERENCES course(course_id) ON DELETE RESTRICT,
-  FOREIGN KEY (semester_id) REFERENCES semester(semester_id) ON DELETE RESTRICT,
-  INDEX ix_enrollment_student (student_id), INDEX ix_enrollment_course (course_id),
-  INDEX ix_enrollment_semester (semester_id)
-);
-CREATE TABLE grade (
-  grade_id INT AUTO_INCREMENT PRIMARY KEY, enrollment_id INT NOT NULL UNIQUE,
-  faculty_id INT NOT NULL, continuous_assessment_score DECIMAL(5,2) NOT NULL,
-  exam_score DECIMAL(5,2) NOT NULL, total_score DECIMAL(5,2) NOT NULL,
-  letter_grade VARCHAR(3) NOT NULL, grade_point DECIMAL(3,2) NOT NULL,
-  date_recorded DATE NOT NULL, CHECK (continuous_assessment_score BETWEEN 0 AND 100),
-  CHECK (exam_score BETWEEN 0 AND 100), CHECK (total_score BETWEEN 0 AND 100),
-  CHECK (grade_point BETWEEN 0 AND 4),
-  FOREIGN KEY (enrollment_id) REFERENCES enrollment(enrollment_id) ON DELETE CASCADE,
-  FOREIGN KEY (faculty_id) REFERENCES faculty(faculty_id) ON DELETE RESTRICT
-);
-CREATE TABLE fee (
-  fee_id INT AUTO_INCREMENT PRIMARY KEY, student_id INT NOT NULL, semester_id INT NOT NULL,
-  fee_type VARCHAR(60) NOT NULL, amount_due DECIMAL(10,2) NOT NULL,
-  amount_paid DECIMAL(10,2) NOT NULL DEFAULT 0, due_date DATE NOT NULL,
-  payment_status ENUM('Unpaid','Partially Paid','Paid') NOT NULL DEFAULT 'Unpaid',
-  CHECK (amount_due >= 0), CHECK (amount_paid >= 0 AND amount_paid <= amount_due),
-  FOREIGN KEY (student_id) REFERENCES student(student_id) ON DELETE CASCADE,
-  FOREIGN KEY (semester_id) REFERENCES semester(semester_id) ON DELETE RESTRICT,
-  INDEX ix_fee_student (student_id)
-);
-CREATE TABLE payment (
-  payment_id INT AUTO_INCREMENT PRIMARY KEY, fee_id INT NOT NULL, admin_id INT NOT NULL,
-  amount DECIMAL(10,2) NOT NULL, payment_date DATE NOT NULL,
-  payment_method VARCHAR(40) NOT NULL, receipt_number VARCHAR(50) NOT NULL UNIQUE,
-  CHECK (amount > 0), FOREIGN KEY (fee_id) REFERENCES fee(fee_id) ON DELETE CASCADE,
-  FOREIGN KEY (admin_id) REFERENCES admin(admin_id) ON DELETE RESTRICT
+    person_id INT AUTO_INCREMENT PRIMARY KEY,
+    first_name VARCHAR(50) NOT NULL,
+    last_name VARCHAR(50) NOT NULL,
+    date_of_birth DATE,
+    gender VARCHAR(20),
+    nationality VARCHAR(50),
+    email VARCHAR(100) NOT NULL UNIQUE,
+    phone VARCHAR(30),
+    password_hash VARCHAR(255) NOT NULL,
+    user_role ENUM('Admin', 'Registry', 'Finance', 'Faculty', 'Student') NOT NULL,
+    account_status ENUM('Active', 'Inactive', 'Suspended') NOT NULL DEFAULT 'Active'
 );
 
-INSERT INTO department (department_id,department_name,department_code,office_location) VALUES
-(1,'Computer Science','CS','Block A'),(2,'Business','BUS','Block B'),(3,'Engineering','ENG','Block C');
--- The demo programs use six credits so the small seed can demonstrate graduation classes.
-INSERT INTO program VALUES
-(1,1,'BSc Computer Science','BCS','Bachelor',4,6),
-(2,1,'BSc Information Technology','BIT','Bachelor',4,6),
-(3,2,'BSc Accounting','BAC','Bachelor',4,6),
-(4,3,'BSc Electrical Engineering','BEE','Bachelor',4,6);
-INSERT INTO course VALUES
-(1,1,'CS101','Programming I',3,'Introduction to programming','100',TRUE),
-(2,1,'CS102','Data Structures',3,'Core data structures','100',TRUE),
-(3,1,'CS201','Database Systems',3,'Relational databases','200',TRUE),
-(4,1,'CS202','Computer Networks',3,'Network fundamentals','200',TRUE),
-(5,1,'IT101','Digital Systems',3,'IT foundations','100',TRUE),
-(6,2,'BUS101','Accounting Principles',3,'Accounting foundations','100',TRUE),
-(7,2,'BUS201','Business Finance',3,'Finance concepts','200',TRUE),
-(8,3,'ENG101','Engineering Mathematics',3,'Engineering math','100',TRUE),
-(9,3,'ENG201','Circuit Analysis',3,'Electrical circuits','200',TRUE),
-(10,1,'CS301','Software Engineering',3,'Software process','300',TRUE);
-INSERT INTO semester VALUES
-(1,'2025/2026','First Semester','2025-09-01','2025-12-20','2025-09-20',FALSE),
-(2,'2026/2027','First Semester','2026-09-01','2026-12-20','2026-12-15',TRUE);
-INSERT INTO person (person_id,first_name,last_name,email,password_hash,user_role) VALUES
-(1,'System','Administrator','admin@uarms.edu','3eb3fe66b31e3b4d10fa70b5cad49c7112294af6ae4e476a1c405155d45aa121','Admin'),
-(2,'Ama','Mensah','faculty1@uarms.edu','61134d6ccb23f8ac7c2a0f7fcbc1fab0291353e7836c28b83c7ff079a7c91de3','Faculty'),
-(3,'Kojo','Owusu','faculty2@uarms.edu','61134d6ccb23f8ac7c2a0f7fcbc1fab0291353e7836c28b83c7ff079a7c91de3','Faculty'),
-(4,'Esi','Boateng','faculty3@uarms.edu','61134d6ccb23f8ac7c2a0f7fcbc1fab0291353e7836c28b83c7ff079a7c91de3','Faculty'),
-(5,'Kofi','Asare','kofi@uarms.edu','cb2433073edb25ca77f0445dcdbd7e7c568196eef1cd54da7228ddd227240e2e','Student'),
-(6,'Abena','Amoah','abena@uarms.edu','cb2433073edb25ca77f0445dcdbd7e7c568196eef1cd54da7228ddd227240e2e','Student'),
-(7,'Yaw','Adjei','yaw@uarms.edu','cb2433073edb25ca77f0445dcdbd7e7c568196eef1cd54da7228ddd227240e2e','Student'),
-(8,'Akosua','Frimpong','akosua@uarms.edu','cb2433073edb25ca77f0445dcdbd7e7c568196eef1cd54da7228ddd227240e2e','Student'),
-(9,'Kwame','Darko','kwame@uarms.edu','cb2433073edb25ca77f0445dcdbd7e7c568196eef1cd54da7228ddd227240e2e','Student'),
-(10,'Adwoa','Osei','adwoa@uarms.edu','cb2433073edb25ca77f0445dcdbd7e7c568196eef1cd54da7228ddd227240e2e','Student'),
-(11,'Nana','Tetteh','nana@uarms.edu','cb2433073edb25ca77f0445dcdbd7e7c568196eef1cd54da7228ddd227240e2e','Student'),
-(12,'Efua','Sarpong','efua@uarms.edu','cb2433073edb25ca77f0445dcdbd7e7c568196eef1cd54da7228ddd227240e2e','Student');
-INSERT INTO faculty VALUES
-(1,2,1,'Senior Lecturer','Software','2019-09-01','A101','Active'),
-(2,3,2,'Lecturer','Accounting','2020-09-01','B102','Active'),
-(3,4,3,'Lecturer','Electrical','2021-09-01','C103','Active');
-INSERT INTO admin VALUES (1,1,1,'System Administrator','Full','Active');
-UPDATE department SET head_of_department_id=1 WHERE department_id=1;
-INSERT INTO student VALUES
-(1,5,1,'2022-09-01',2026,'400','Active',3.80),
-(2,6,1,'2022-09-01',2026,'400','Active',3.20),
-(3,7,2,'2022-09-01',2026,'400','Active',2.70),
-(4,8,3,'2022-09-01',2026,'400','Active',2.20),
-(5,9,4,'2022-09-01',2026,'400','Active',1.80),
-(6,10,1,'2024-09-01',2028,'200','Active',3.10),
-(7,11,2,'2024-09-01',2028,'200','Active',2.90),
-(8,12,4,'2024-09-01',2028,'200','Active',2.50);
-INSERT INTO faculty_course VALUES (1,1,1),(1,2,1),(1,3,1),(2,6,1),(2,7,1),(3,8,1),(3,9,1);
-INSERT INTO enrollment VALUES
-(1,1,1,1,'2025-09-05','Completed'),(2,1,2,1,'2025-09-05','Completed'),
-(3,2,1,1,'2025-09-05','Completed'),(4,2,2,1,'2025-09-05','Completed'),
-(5,3,1,1,'2025-09-05','Completed'),(6,3,5,1,'2025-09-05','Completed'),
-(7,4,6,1,'2025-09-05','Completed'),(8,4,7,1,'2025-09-05','Completed'),
-(9,5,8,1,'2025-09-05','Completed'),(10,5,9,1,'2025-09-05','Completed'),
-(11,6,1,2,'2026-09-05','Enrolled'),(12,7,1,2,'2026-09-05','Enrolled'),(13,8,8,2,'2026-09-05','Enrolled');
-INSERT INTO grade VALUES
-(1,1,1,38,52,90,'A',4.0,'2025-12-18'),(2,2,1,37,51,88,'A',4.0,'2025-12-18'),
-(3,3,1,32,48,80,'A',4.0,'2025-12-18'),(4,4,1,30,44,74,'B',3.0,'2025-12-18'),
-(5,5,1,27,43,70,'B',3.0,'2025-12-18'),(6,6,1,25,40,65,'C+',2.5,'2025-12-18'),
-(7,7,2,20,40,60,'C',2.0,'2025-12-18'),(8,8,2,22,38,60,'C',2.0,'2025-12-18'),
-(9,9,3,20,30,50,'D',1.0,'2025-12-18'),(10,10,3,20,30,50,'D',1.0,'2025-12-18');
-INSERT INTO fee VALUES
-(1,1,1,'Tuition',5000,5000,'2025-10-01','Paid'),(2,2,1,'Tuition',5000,3000,'2025-10-01','Partially Paid'),
-(3,3,1,'Tuition',5000,0,'2025-10-01','Unpaid'),(4,4,1,'Tuition',5000,2500,'2025-10-01','Partially Paid'),
-(5,5,1,'Tuition',5000,0,'2025-10-01','Unpaid'),(6,6,2,'Tuition',5200,1000,'2026-10-01','Partially Paid'),
-(7,7,2,'Tuition',5200,0,'2026-10-01','Unpaid'),(8,8,2,'Tuition',5200,0,'2026-10-01','Unpaid');
-INSERT INTO payment VALUES
-(1,1,1,5000,'2025-09-10','Mobile Money','RCPT-001'),(2,2,1,3000,'2025-09-11','Bank','RCPT-002'),
-(3,4,1,2500,'2025-09-12','Cash','RCPT-003'),(4,6,1,1000,'2026-09-12','Mobile Money','RCPT-004');
+-- 2. department (head_of_department_id FK added via ALTER TABLE after faculty)
+CREATE TABLE department (
+    department_id INT AUTO_INCREMENT PRIMARY KEY,
+    department_name VARCHAR(100) NOT NULL UNIQUE,
+    department_code VARCHAR(20) NOT NULL UNIQUE,
+    head_of_department_id INT NULL,
+    office_location VARCHAR(100)
+);
+
+-- 3. program
+CREATE TABLE program (
+    program_id INT AUTO_INCREMENT PRIMARY KEY,
+    department_id INT NOT NULL,
+    program_name VARCHAR(100) NOT NULL,
+    program_code VARCHAR(20) NOT NULL UNIQUE,
+    degree_type VARCHAR(50) NOT NULL,
+    duration_years INT NOT NULL DEFAULT 4,
+    total_credits_required INT NOT NULL DEFAULT 120,
+    FOREIGN KEY (department_id) REFERENCES department(department_id)
+        ON DELETE RESTRICT ON UPDATE CASCADE
+);
+
+-- 4. faculty (8 columns)
+CREATE TABLE faculty (
+    faculty_id INT AUTO_INCREMENT PRIMARY KEY,
+    person_id INT NOT NULL UNIQUE,
+    department_id INT NOT NULL,
+    academic_rank VARCHAR(50),
+    specialization VARCHAR(100),
+    employment_date DATE,
+    office_location VARCHAR(100),
+    employment_status VARCHAR(30) NOT NULL DEFAULT 'Active',
+    FOREIGN KEY (person_id) REFERENCES person(person_id)
+        ON DELETE CASCADE ON UPDATE CASCADE,
+    FOREIGN KEY (department_id) REFERENCES department(department_id)
+        ON DELETE RESTRICT ON UPDATE CASCADE
+);
+
+ALTER TABLE department
+    ADD CONSTRAINT fk_department_hod
+    FOREIGN KEY (head_of_department_id) REFERENCES faculty(faculty_id)
+    ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- 5. admin (6 columns; covers Admin, Registry, and Finance staff)
+CREATE TABLE admin (
+    admin_id INT AUTO_INCREMENT PRIMARY KEY,
+    person_id INT NOT NULL UNIQUE,
+    department_id INT NULL,
+    role_or_position VARCHAR(80) NOT NULL,
+    access_level VARCHAR(40) NOT NULL,
+    employment_status VARCHAR(30) NOT NULL DEFAULT 'Active',
+    FOREIGN KEY (person_id) REFERENCES person(person_id)
+        ON DELETE CASCADE ON UPDATE CASCADE,
+    FOREIGN KEY (department_id) REFERENCES department(department_id)
+        ON DELETE SET NULL ON UPDATE CASCADE
+);
+
+-- 6. student (8 columns)
+CREATE TABLE student (
+    student_id INT AUTO_INCREMENT PRIMARY KEY,
+    person_id INT NOT NULL UNIQUE,
+    program_id INT NOT NULL,
+    admission_date DATE NOT NULL,
+    expected_graduation_year INT NOT NULL,
+    academic_level VARCHAR(20) NOT NULL DEFAULT '100',
+    enrollment_status VARCHAR(30) NOT NULL DEFAULT 'Active',
+    cgpa DECIMAL(3,2) NOT NULL DEFAULT 0.00,
+    FOREIGN KEY (person_id) REFERENCES person(person_id)
+        ON DELETE CASCADE ON UPDATE CASCADE,
+    FOREIGN KEY (program_id) REFERENCES program(program_id)
+        ON DELETE RESTRICT ON UPDATE CASCADE
+);
+
+-- 7. semester
+CREATE TABLE semester (
+    semester_id INT AUTO_INCREMENT PRIMARY KEY,
+    academic_year VARCHAR(15) NOT NULL,
+    semester_name VARCHAR(30) NOT NULL,
+    start_date DATE NOT NULL,
+    end_date DATE NOT NULL,
+    registration_deadline DATE NOT NULL,
+    is_current BOOLEAN NOT NULL DEFAULT FALSE
+);
+
+-- 8. course
+CREATE TABLE course (
+    course_id INT AUTO_INCREMENT PRIMARY KEY,
+    department_id INT NOT NULL,
+    course_code VARCHAR(20) NOT NULL UNIQUE,
+    course_title VARCHAR(100) NOT NULL,
+    credit_hours INT NOT NULL DEFAULT 3,
+    description TEXT,
+    academic_level VARCHAR(20),
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    FOREIGN KEY (department_id) REFERENCES department(department_id)
+        ON DELETE RESTRICT ON UPDATE CASCADE
+);
+
+-- 9. faculty_course
+CREATE TABLE faculty_course (
+    faculty_id INT NOT NULL,
+    course_id INT NOT NULL,
+    semester_id INT NOT NULL,
+    PRIMARY KEY (faculty_id, course_id, semester_id),
+    FOREIGN KEY (faculty_id) REFERENCES faculty(faculty_id)
+        ON DELETE CASCADE ON UPDATE CASCADE,
+    FOREIGN KEY (course_id) REFERENCES course(course_id)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
+    FOREIGN KEY (semester_id) REFERENCES semester(semester_id)
+        ON DELETE RESTRICT ON UPDATE CASCADE
+);
+
+-- 10. enrollment
+CREATE TABLE enrollment (
+    enrollment_id INT AUTO_INCREMENT PRIMARY KEY,
+    student_id INT NOT NULL,
+    course_id INT NOT NULL,
+    semester_id INT NOT NULL,
+    enrollment_date DATE NOT NULL,
+    enrollment_status VARCHAR(30) NOT NULL DEFAULT 'Enrolled',
+    UNIQUE KEY uq_enrollment (student_id, course_id, semester_id),
+    INDEX idx_enrollment_student (student_id),
+    INDEX idx_enrollment_course (course_id),
+    INDEX idx_enrollment_semester (semester_id),
+    FOREIGN KEY (student_id) REFERENCES student(student_id)
+        ON DELETE CASCADE ON UPDATE CASCADE,
+    FOREIGN KEY (course_id) REFERENCES course(course_id)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
+    FOREIGN KEY (semester_id) REFERENCES semester(semester_id)
+        ON DELETE RESTRICT ON UPDATE CASCADE
+);
+
+-- 11. grade
+CREATE TABLE grade (
+    grade_id INT AUTO_INCREMENT PRIMARY KEY,
+    enrollment_id INT NOT NULL UNIQUE,
+    faculty_id INT NOT NULL,
+    continuous_assessment_score DECIMAL(5,2) DEFAULT 0.00,
+    exam_score DECIMAL(5,2) DEFAULT 0.00,
+    total_score DECIMAL(5,2) DEFAULT 0.00,
+    letter_grade VARCHAR(5),
+    grade_point DECIMAL(3,2),
+    date_recorded DATE,
+    FOREIGN KEY (enrollment_id) REFERENCES enrollment(enrollment_id)
+        ON DELETE CASCADE ON UPDATE CASCADE,
+    FOREIGN KEY (faculty_id) REFERENCES faculty(faculty_id)
+        ON DELETE RESTRICT ON UPDATE CASCADE
+);
+
+-- 12. fee
+CREATE TABLE fee (
+    fee_id INT AUTO_INCREMENT PRIMARY KEY,
+    student_id INT NOT NULL,
+    semester_id INT NOT NULL,
+    fee_type VARCHAR(50) NOT NULL,
+    amount_due DECIMAL(10,2) NOT NULL,
+    amount_paid DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    due_date DATE NOT NULL,
+    payment_status VARCHAR(30) NOT NULL DEFAULT 'Unpaid',
+    FOREIGN KEY (student_id) REFERENCES student(student_id)
+        ON DELETE CASCADE ON UPDATE CASCADE,
+    FOREIGN KEY (semester_id) REFERENCES semester(semester_id)
+        ON DELETE RESTRICT ON UPDATE CASCADE
+);
+
+-- 13. payment
+CREATE TABLE payment (
+    payment_id INT AUTO_INCREMENT PRIMARY KEY,
+    fee_id INT NOT NULL,
+    admin_id INT NOT NULL,
+    amount DECIMAL(10,2) NOT NULL,
+    payment_date DATE NOT NULL,
+    payment_method VARCHAR(40) NOT NULL,
+    receipt_number VARCHAR(50) NOT NULL UNIQUE,
+    FOREIGN KEY (fee_id) REFERENCES fee(fee_id)
+        ON DELETE CASCADE ON UPDATE CASCADE,
+    FOREIGN KEY (admin_id) REFERENCES admin(admin_id)
+        ON DELETE RESTRICT ON UPDATE CASCADE
+);
+
+-- ==========================================
+-- SEED DATA
+-- ==========================================
+
+INSERT INTO department (department_name, department_code, office_location) VALUES
+('Computer Science & Information Systems', 'CSIS', 'FabLab Block B'),
+('Business Administration', 'BA', 'Jackson Hall'),
+('University Administration', 'ADMIN', 'Administration Block');
+
+INSERT INTO program (department_id, program_name, program_code, degree_type, duration_years, total_credits_required) VALUES
+(1, 'BSc Computer Science', 'BSCS', 'BSc', 4, 128),
+(1, 'BSc Management Information Systems', 'BSMIS', 'BSc', 4, 128),
+(2, 'BSc Business Administration', 'BSBA', 'BSc', 4, 128);
+
+-- Starter logins (use email + password)
+INSERT INTO person (first_name, last_name, date_of_birth, gender, nationality, email, phone, password_hash, user_role, account_status) VALUES
+('System', 'Admin', '1990-01-15', 'Male', 'Ghanaian', 'admin@uarms.edu', '+233200000001', 'admin123', 'Admin', 'Active'),
+('Abena', 'Osei', '1992-05-12', 'Female', 'Ghanaian', 'registry@uarms.edu', '+233200000002', 'registry123', 'Registry', 'Active'),
+('Kofi', 'Appiah', '1989-08-20', 'Male', 'Ghanaian', 'finance@uarms.edu', '+233200000003', 'finance123', 'Finance', 'Active'),
+('Kwame', 'Mensah', '1984-03-10', 'Male', 'Ghanaian', 'faculty@uarms.edu', '+233200000004', 'faculty123', 'Faculty', 'Active'),
+('Ama', 'Boateng', '2004-11-05', 'Female', 'Ghanaian', 'student@uarms.edu', '+233200000005', 'student123', 'Student', 'Active');
+
+INSERT INTO admin (person_id, department_id, role_or_position, access_level, employment_status) VALUES
+(1, 3, 'System Administrator', 'Full', 'Active'),
+(2, 3, 'Registry Officer', 'Registry', 'Active'),
+(3, 3, 'Student Accounts Officer', 'Finance', 'Active');
+
+INSERT INTO faculty (person_id, department_id, academic_rank, specialization, employment_date, office_location, employment_status) VALUES
+(4, 1, 'Senior Lecturer', 'Software Engineering', '2020-09-01', 'CSIS-204', 'Active');
+
+UPDATE department SET head_of_department_id = 1 WHERE department_id = 1;
+
+INSERT INTO student (person_id, program_id, admission_date, expected_graduation_year, academic_level, enrollment_status, cgpa) VALUES
+(5, 1, '2024-09-01', 2028, '300', 'Active', 3.75);
+
+INSERT INTO semester (academic_year, semester_name, start_date, end_date, registration_deadline, is_current) VALUES
+('2026/2027', 'Fall', '2026-09-01', '2026-12-18', '2026-09-20', TRUE);
+
+INSERT INTO course (department_id, course_code, course_title, credit_hours, description, academic_level, is_active) VALUES
+(1, 'CS313', 'Intermediate Computer Programming', 3, 'Object-oriented programming in C++', '300', TRUE),
+(1, 'CS323', 'Database Systems', 3, 'Relational database design and SQL', '300', TRUE);
+
+INSERT INTO faculty_course (faculty_id, course_id, semester_id) VALUES
+(1, 1, 1),
+(1, 2, 1);
+
+INSERT INTO enrollment (student_id, course_id, semester_id, enrollment_date, enrollment_status) VALUES
+(1, 1, 1, '2026-09-05', 'Enrolled'),
+(1, 2, 1, '2026-09-05', 'Enrolled');
+
+INSERT INTO grade (enrollment_id, faculty_id, continuous_assessment_score, exam_score, total_score, letter_grade, grade_point, date_recorded) VALUES
+(1, 1, 34.00, 51.50, 85.50, 'A', 4.00, '2026-12-01');
+
+INSERT INTO fee (student_id, semester_id, fee_type, amount_due, amount_paid, due_date, payment_status) VALUES
+(1, 1, 'Tuition', 4500.00, 2500.00, '2026-10-15', 'Partial');
+
+INSERT INTO payment (fee_id, admin_id, amount, payment_date, payment_method, receipt_number) VALUES
+(1, 3, 2500.00, '2026-09-10', 'Bank Transfer', 'RCPT-2026-0001');
