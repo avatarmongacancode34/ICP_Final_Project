@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/DatabaseManager.h"
+#include "utils/Utils.h"
 
 namespace UARMS {
 
@@ -297,6 +298,7 @@ namespace UARMS {
 
 		bool ValidateInputs() {
 			if (String::IsNullOrWhiteSpace(txtAcademicYear->Text) ||
+				cmbSemesterName->SelectedIndex < 0 ||
 				String::IsNullOrWhiteSpace(cmbSemesterName->Text)) {
 				MessageBox::Show("Academic Year and Semester Name are required.", "Validation",
 					MessageBoxButtons::OK, MessageBoxIcon::Warning);
@@ -322,8 +324,8 @@ namespace UARMS {
 				LoadSemesters("");
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Failed to load semesters: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to load semesters. Please try again.");
 			}
 		}
 
@@ -332,8 +334,8 @@ namespace UARMS {
 				LoadSemesters(txtSearch->Text->Trim());
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Search failed: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to search semesters. Please try again.");
 			}
 		}
 
@@ -343,8 +345,8 @@ namespace UARMS {
 				LoadSemesters("");
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Refresh failed: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to refresh semesters. Please try again.");
 			}
 		}
 
@@ -397,8 +399,8 @@ namespace UARMS {
 				LoadSemesters("");
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Error adding semester: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to add the semester right now. Please try again.");
 			}
 		}
 
@@ -436,8 +438,8 @@ namespace UARMS {
 				LoadSemesters(txtSearch->Text->Trim());
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Error updating semester: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to update the semester right now. Please try again.");
 			}
 		}
 
@@ -463,8 +465,8 @@ namespace UARMS {
 				LoadSemesters(txtSearch->Text->Trim());
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Error setting current semester: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to update the current semester right now. Please try again.");
 			}
 		}
 

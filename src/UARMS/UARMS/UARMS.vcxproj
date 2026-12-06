@@ -85,6 +85,10 @@
     <Link>
       <AdditionalDependencies />
     </Link>
+    <PostBuildEvent>
+      <Command>if exist "$(ProjectDir)assets" xcopy /E /I /Y "$(ProjectDir)assets" "$(OutDir)assets"
+if exist "$(ProjectDir)asset" xcopy /E /I /Y "$(ProjectDir)asset" "$(OutDir)assets"</Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <Manifest>
@@ -97,6 +101,10 @@
     <Link>
       <AdditionalDependencies />
     </Link>
+    <PostBuildEvent>
+      <Command>if exist "$(ProjectDir)assets" xcopy /E /I /Y "$(ProjectDir)assets" "$(OutDir)assets"
+if exist "$(ProjectDir)asset" xcopy /E /I /Y "$(ProjectDir)asset" "$(OutDir)assets"</Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <Manifest>
@@ -109,6 +117,10 @@
     <Link>
       <AdditionalDependencies />
     </Link>
+    <PostBuildEvent>
+      <Command>if exist "$(ProjectDir)assets" xcopy /E /I /Y "$(ProjectDir)assets" "$(OutDir)assets"
+if exist "$(ProjectDir)asset" xcopy /E /I /Y "$(ProjectDir)asset" "$(OutDir)assets"</Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <Manifest>
@@ -121,6 +133,10 @@
     <Link>
       <AdditionalDependencies />
     </Link>
+    <PostBuildEvent>
+      <Command>if exist "$(ProjectDir)assets" xcopy /E /I /Y "$(ProjectDir)assets" "$(OutDir)assets"
+if exist "$(ProjectDir)asset" xcopy /E /I /Y "$(ProjectDir)asset" "$(OutDir)assets"</Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
     <Reference Include="MySql.Data">

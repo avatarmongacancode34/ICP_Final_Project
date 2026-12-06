@@ -4,6 +4,7 @@
 #include "core/Person.h"
 #include "models/Faculty.h"
 #include "models/Grade.h"
+#include "utils/Utils.h"
 
 namespace UARMS {
 
@@ -386,8 +387,8 @@ namespace UARMS {
 				LoadEnrollmentsForSelectedCourse();
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Failed to load courses: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to load assigned courses. Please try again.");
 			}
 		}
 
@@ -397,8 +398,8 @@ namespace UARMS {
 				LoadEnrollmentsForSelectedCourse();
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Failed to load students: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to load enrolled students. Please try again.");
 			}
 		}
 
@@ -408,8 +409,8 @@ namespace UARMS {
 				LoadEnrollmentsForSelectedCourse();
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Refresh failed: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to refresh grades. Please try again.");
 			}
 		}
 
@@ -441,19 +442,33 @@ namespace UARMS {
 					MessageBoxButtons::OK, MessageBoxIcon::Error);
 				return;
 			}
+			if (cmbAssignedCourse->SelectedIndex < 0) {
+				MessageBox::Show("Select an assigned course first.", "Validation",
+					MessageBoxButtons::OK, MessageBoxIcon::Warning);
+				return;
+			}
 			if (selectedEnrollmentId == 0) {
 				MessageBox::Show("Select a student from the table first.", "No Selection",
 					MessageBoxButtons::OK, MessageBoxIcon::Warning);
 				return;
 			}
 
+			double caScore = Convert::ToDouble(numCaScore->Value);
+			double examScore = Convert::ToDouble(numExamScore->Value);
+			if (!Utils::IsScoreInRange(caScore, 0.0, 100.0) ||
+				!Utils::IsScoreInRange(examScore, 0.0, 100.0)) {
+				MessageBox::Show("CA score and Exam score must each be between 0.00 and 100.00.", "Validation",
+					MessageBoxButtons::OK, MessageBoxIcon::Warning);
+				return;
+			}
+
 			Grade^ g = gcnew Grade();
-			g->ContinuousAssessmentScore = Convert::ToDouble(numCaScore->Value);
-			g->ExamScore = Convert::ToDouble(numExamScore->Value);
+			g->ContinuousAssessmentScore = caScore;
+			g->ExamScore = examScore;
 			double total = g->calculateTotal();
 
-			if (total > 100.0) {
-				MessageBox::Show("Total score (CA + Exam) cannot exceed 100.00.", "Validation",
+			if (!Utils::IsScoreInRange(total, 0.0, 100.0)) {
+				MessageBox::Show("Total score (CA + Exam) must be between 0.00 and 100.00.", "Validation",
 					MessageBoxButtons::OK, MessageBoxIcon::Warning);
 				return;
 			}
@@ -487,8 +502,8 @@ namespace UARMS {
 				LoadEnrollmentsForSelectedCourse();
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Error saving grade: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to save the grade right now. Please try again.");
 			}
 		}
 

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/DatabaseManager.h"
+#include "utils/Utils.h"
 
 namespace UARMS {
 
@@ -287,8 +288,7 @@ namespace UARMS {
 		}
 
 		int GetFilterSemesterId() {
-			if (cmbFilterSemester->SelectedValue == nullptr ||
-				dynamic_cast<DataRowView^>(cmbFilterSemester->SelectedValue) != nullptr) {
+			if (!Utils::HasSelectedValue(cmbFilterSemester)) {
 				return 0;
 			}
 			return Convert::ToInt32(cmbFilterSemester->SelectedValue);
@@ -345,8 +345,8 @@ namespace UARMS {
 				LoadAssignments("");
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Failed to load course assignments: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to load course assignments. Please try again.");
 			}
 		}
 
@@ -356,8 +356,8 @@ namespace UARMS {
 				LoadAssignments(txtSearch->Text->Trim());
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Filter failed: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to filter assignments. Please try again.");
 			}
 		}
 
@@ -366,8 +366,8 @@ namespace UARMS {
 				LoadAssignments(txtSearch->Text->Trim());
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Search failed: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to search assignments. Please try again.");
 			}
 		}
 
@@ -379,8 +379,8 @@ namespace UARMS {
 				LoadAssignments("");
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Refresh failed: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to refresh assignments. Please try again.");
 			}
 		}
 
@@ -398,9 +398,9 @@ namespace UARMS {
 		}
 
 		System::Void btnAssign_Click(System::Object^ sender, System::EventArgs^ e) {
-			if (cmbSemester->SelectedValue == nullptr ||
-				cmbFaculty->SelectedValue == nullptr ||
-				cmbCourse->SelectedValue == nullptr) {
+			if (!Utils::HasSelectedValue(cmbSemester) ||
+				!Utils::HasSelectedValue(cmbFaculty) ||
+				!Utils::HasSelectedValue(cmbCourse)) {
 				MessageBox::Show("Please select a semester, faculty member, and course.", "Validation",
 					MessageBoxButtons::OK, MessageBoxIcon::Warning);
 				return;
@@ -422,18 +422,13 @@ namespace UARMS {
 				LoadAssignments(txtSearch->Text->Trim());
 			}
 			catch (MySqlException^ ex) {
-				if (ex->Number == 1062) {
-					MessageBox::Show("This faculty member is already assigned to that course in the selected semester.",
-						"Duplicate Assignment", MessageBoxButtons::OK, MessageBoxIcon::Warning);
-				}
-				else {
-					MessageBox::Show("Database error: " + ex->Message, "Error",
-						MessageBoxButtons::OK, MessageBoxIcon::Error);
-				}
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to assign the course right now. Please try again.",
+					"This faculty member is already assigned to that course in the selected semester.", nullptr);
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Error assigning course: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "An unexpected error occurred while assigning the course. Please try again.");
 			}
 		}
 
@@ -465,8 +460,8 @@ namespace UARMS {
 				LoadAssignments(txtSearch->Text->Trim());
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Error removing assignment: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to remove the assignment right now. Please try again.");
 			}
 		}
 

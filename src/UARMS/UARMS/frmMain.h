@@ -310,6 +310,7 @@ namespace UARMS {
 			this->StartPosition = System::Windows::Forms::FormStartPosition::CenterScreen;
 			this->Text = L"UARMS - University Academic Records Management System";
 			this->WindowState = System::Windows::Forms::FormWindowState::Maximized;
+			this->Load += gcnew System::EventHandler(this, &frmMain::frmMain_Load);
 
 			this->menuStrip1->ResumeLayout(false);
 			this->menuStrip1->PerformLayout();
@@ -321,6 +322,59 @@ namespace UARMS {
 #pragma endregion
 
 	private:
+		String^ ResolveAssetPath(String^ fileName) {
+			String^ primary = System::IO::Path::Combine(Application::StartupPath, "assets\\" + fileName);
+			if (System::IO::File::Exists(primary)) {
+				return primary;
+			}
+			String^ fallback = System::IO::Path::Combine(Application::StartupPath, "asset\\" + fileName);
+			if (System::IO::File::Exists(fallback)) {
+				return fallback;
+			}
+			return nullptr;
+		}
+
+		System::Void frmMain_Load(System::Object^ sender, System::EventArgs^ e) {
+			if (this->DesignMode) return;
+
+			try {
+				String^ icoPath = ResolveAssetPath("app.ico");
+				if (icoPath != nullptr) {
+					this->Icon = gcnew System::Drawing::Icon(icoPath);
+				}
+				else {
+					String^ logoPath = ResolveAssetPath("logo.png");
+					if (logoPath != nullptr) {
+						Bitmap^ bmp = gcnew Bitmap(logoPath);
+						try {
+							this->Icon = System::Drawing::Icon::FromHandle(bmp->GetHicon());
+						}
+						finally {
+							delete bmp;
+						}
+					}
+				}
+
+				String^ campusPath = ResolveAssetPath("campus.jpg");
+				if (campusPath == nullptr) {
+					campusPath = ResolveAssetPath("campus.jpeg");
+				}
+				if (campusPath != nullptr) {
+					for each (Control ^ ctrl in this->Controls) {
+						MdiClient^ mdiClient = dynamic_cast<MdiClient^>(ctrl);
+						if (mdiClient != nullptr) {
+							mdiClient->BackgroundImage = Image::FromFile(campusPath);
+							mdiClient->BackgroundImageLayout = ImageLayout::Stretch;
+							break;
+						}
+					}
+				}
+			}
+			catch (Exception^ ex) {
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+			}
+		}
+
 		void ConfigureRoleAccess() {
 			mnuSystemSetup->Visible = false;
 			mnuRegistry->Visible = false;

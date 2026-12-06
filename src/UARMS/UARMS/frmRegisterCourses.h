@@ -3,6 +3,7 @@
 #include "core/DatabaseManager.h"
 #include "core/Person.h"
 #include "models/Student.h"
+#include "utils/Utils.h"
 
 namespace UARMS {
 
@@ -294,8 +295,8 @@ namespace UARMS {
 				LoadMyEnrollments();
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Failed to load course registration: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to load course registration details. Please try again.");
 			}
 		}
 
@@ -304,8 +305,8 @@ namespace UARMS {
 				LoadAvailableCourses(txtSearch->Text->Trim());
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Search failed: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to search courses. Please try again.");
 			}
 		}
 
@@ -317,8 +318,8 @@ namespace UARMS {
 				LoadMyEnrollments();
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Refresh failed: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to refresh courses. Please try again.");
 			}
 		}
 
@@ -365,8 +366,9 @@ namespace UARMS {
 				LoadMyEnrollments();
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Error registering course: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to register for the course right now. Please try again.",
+					"You are already registered for this course in the current semester.", nullptr);
 			}
 		}
 
@@ -419,8 +421,8 @@ namespace UARMS {
 				LoadMyEnrollments();
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Error dropping course: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to drop the course right now. Please try again.");
 			}
 		}
 	};

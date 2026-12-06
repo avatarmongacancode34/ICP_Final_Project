@@ -2,6 +2,7 @@
 
 #include "core/DatabaseManager.h"
 #include "core/Person.h"
+#include "utils/Utils.h"
 
 namespace UARMS {
 
@@ -503,6 +504,11 @@ namespace UARMS {
 					MessageBoxButtons::OK, MessageBoxIcon::Warning);
 				return false;
 			}
+			if (!Utils::IsValidEmail(txtEmail->Text)) {
+				MessageBox::Show("Please enter a valid email address.", "Validation",
+					MessageBoxButtons::OK, MessageBoxIcon::Warning);
+				return false;
+			}
 			if (requirePassword && String::IsNullOrWhiteSpace(txtPassword->Text)) {
 				MessageBox::Show("Please enter an initial password for the new staff account.", "Validation",
 					MessageBoxButtons::OK, MessageBoxIcon::Warning);
@@ -513,17 +519,20 @@ namespace UARMS {
 					MessageBoxButtons::OK, MessageBoxIcon::Warning);
 				return false;
 			}
-			if (String::IsNullOrWhiteSpace(cmbUserRole->Text) ||
-				String::IsNullOrWhiteSpace(cmbAccessLevel->Text)) {
-				MessageBox::Show("Please select both a User Role and an Access Level.", "Validation",
-					MessageBoxButtons::OK, MessageBoxIcon::Warning);
+			if (cmbGender->SelectedIndex < 0 ||
+				cmbUserRole->SelectedIndex < 0 ||
+				cmbAccountStatus->SelectedIndex < 0 ||
+				cmbAccessLevel->SelectedIndex < 0 ||
+				cmbEmploymentStatus->SelectedIndex < 0) {
+				MessageBox::Show("Please select valid options for Gender, Role, Account Status, Access Level, and Employment Status.",
+					"Validation", MessageBoxButtons::OK, MessageBoxIcon::Warning);
 				return false;
 			}
 			return true;
 		}
 
 		Object^ GetSelectedDepartmentParam() {
-			if (cmbDepartment->SelectedValue == nullptr || cmbDepartment->SelectedValue == DBNull::Value) {
+			if (!Utils::HasSelectedValue(cmbDepartment)) {
 				return DBNull::Value;
 			}
 			int deptId = Convert::ToInt32(cmbDepartment->SelectedValue);
@@ -555,8 +564,8 @@ namespace UARMS {
 				LoadUsers("");
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Failed to load staff records: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to load staff records. Please try again.");
 			}
 		}
 
@@ -565,8 +574,8 @@ namespace UARMS {
 				LoadUsers(txtSearch->Text->Trim());
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Search failed: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to search staff records. Please try again.");
 			}
 		}
 
@@ -576,8 +585,8 @@ namespace UARMS {
 				LoadUsers("");
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Refresh failed: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to refresh staff records. Please try again.");
 			}
 		}
 
@@ -632,7 +641,7 @@ namespace UARMS {
 				personCmd->Parameters->AddWithValue("@nat", txtNationality->Text->Trim());
 				personCmd->Parameters->AddWithValue("@email", txtEmail->Text->Trim());
 				personCmd->Parameters->AddWithValue("@phone", txtPhone->Text->Trim());
-				personCmd->Parameters->AddWithValue("@pass", txtPassword->Text);
+				personCmd->Parameters->AddWithValue("@pass", Utils::HashPassword(txtPassword->Text));
 				personCmd->Parameters->AddWithValue("@role", cmbUserRole->Text);
 				personCmd->Parameters->AddWithValue("@accStatus", cmbAccountStatus->Text);
 
@@ -658,18 +667,13 @@ namespace UARMS {
 				LoadUsers("");
 			}
 			catch (MySqlException^ ex) {
-				if (ex->Number == 1062) {
-					MessageBox::Show("A user with that email already exists.", "Duplicate Email",
-						MessageBoxButtons::OK, MessageBoxIcon::Warning);
-				}
-				else {
-					MessageBox::Show("Database error: " + ex->Message, "Error",
-						MessageBoxButtons::OK, MessageBoxIcon::Error);
-				}
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to add the staff user right now. Please try again.",
+					"A user with that email already exists.", nullptr);
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Error adding staff user: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "An unexpected error occurred while adding the staff user. Please try again.");
 			}
 		}
 
@@ -707,7 +711,7 @@ namespace UARMS {
 				personCmd->Parameters->AddWithValue("@email", txtEmail->Text->Trim());
 				personCmd->Parameters->AddWithValue("@phone", txtPhone->Text->Trim());
 				if (updatePassword) {
-					personCmd->Parameters->AddWithValue("@pass", txtPassword->Text);
+					personCmd->Parameters->AddWithValue("@pass", Utils::HashPassword(txtPassword->Text));
 				}
 				personCmd->Parameters->AddWithValue("@role", cmbUserRole->Text);
 				personCmd->Parameters->AddWithValue("@accStatus", cmbAccountStatus->Text);
@@ -733,18 +737,13 @@ namespace UARMS {
 				LoadUsers(txtSearch->Text->Trim());
 			}
 			catch (MySqlException^ ex) {
-				if (ex->Number == 1062) {
-					MessageBox::Show("That email is already used by another account.", "Duplicate Email",
-						MessageBoxButtons::OK, MessageBoxIcon::Warning);
-				}
-				else {
-					MessageBox::Show("Database error: " + ex->Message, "Error",
-						MessageBoxButtons::OK, MessageBoxIcon::Error);
-				}
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to update the staff user right now. Please try again.",
+					"That email is already used by another account.", nullptr);
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Error updating staff user: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "An unexpected error occurred while updating the staff user. Please try again.");
 			}
 		}
 
@@ -778,8 +777,8 @@ namespace UARMS {
 				LoadUsers(txtSearch->Text->Trim());
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Error deactivating account: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to deactivate the account right now. Please try again.");
 			}
 		}
 

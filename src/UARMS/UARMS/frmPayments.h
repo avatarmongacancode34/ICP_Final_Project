@@ -3,6 +3,7 @@
 #include "core/DatabaseManager.h"
 #include "core/Person.h"
 #include "models/Admin.h"
+#include "utils/Utils.h"
 
 namespace UARMS {
 
@@ -376,8 +377,8 @@ namespace UARMS {
 				LoadPayments("");
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Failed to load payment records: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to load payment records. Please try again.");
 			}
 		}
 
@@ -388,8 +389,8 @@ namespace UARMS {
 				LoadPayments(term);
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Search failed: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to search payment records. Please try again.");
 			}
 		}
 
@@ -400,8 +401,8 @@ namespace UARMS {
 				LoadPayments("");
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Refresh failed: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to refresh payment records. Please try again.");
 			}
 		}
 
@@ -444,9 +445,19 @@ namespace UARMS {
 			}
 
 			double amount = Convert::ToDouble(numAmount->Value);
-			if (amount <= 0.0 || amount > selectedBalance + 0.001) {
-				MessageBox::Show("Payment amount must be greater than 0 and cannot exceed the balance due (" +
+			if (amount <= 0.0) {
+				MessageBox::Show("Payment amount must be greater than 0.", "Validation",
+					MessageBoxButtons::OK, MessageBoxIcon::Warning);
+				return;
+			}
+			if (Math::Round(amount, 2) > Math::Round(selectedBalance, 2)) {
+				MessageBox::Show("Payment amount cannot exceed the remaining balance (" +
 					selectedBalance.ToString("F2") + ").", "Validation",
+					MessageBoxButtons::OK, MessageBoxIcon::Warning);
+				return;
+			}
+			if (cmbPaymentMethod->SelectedIndex < 0 || String::IsNullOrWhiteSpace(cmbPaymentMethod->Text)) {
+				MessageBox::Show("Please select a payment method.", "Validation",
 					MessageBoxButtons::OK, MessageBoxIcon::Warning);
 				return;
 			}
@@ -489,18 +500,13 @@ namespace UARMS {
 				LoadPayments(term);
 			}
 			catch (MySqlException^ ex) {
-				if (ex->Number == 1062) {
-					MessageBox::Show("That receipt number already exists. Please use a unique receipt number.",
-						"Duplicate Receipt", MessageBoxButtons::OK, MessageBoxIcon::Warning);
-				}
-				else {
-					MessageBox::Show("Database error: " + ex->Message, "Error",
-						MessageBoxButtons::OK, MessageBoxIcon::Error);
-				}
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to record the payment right now. Please try again.",
+					"That receipt number already exists. Please use a unique receipt number.", nullptr);
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Error recording payment: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "An unexpected error occurred while recording the payment. Please try again.");
 			}
 		}
 

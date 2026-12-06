@@ -3,6 +3,7 @@
 #include "core/DatabaseManager.h"
 #include "core/Person.h"
 #include "models/Student.h"
+#include "utils/Utils.h"
 
 namespace UARMS {
 
@@ -200,8 +201,7 @@ namespace UARMS {
 		}
 
 		int GetSelectedSemesterId() {
-			if (cmbSemester->SelectedValue == nullptr ||
-				dynamic_cast<DataRowView^>(cmbSemester->SelectedValue) != nullptr) {
+			if (!Utils::HasSelectedValue(cmbSemester)) {
 				return 0;
 			}
 			return Convert::ToInt32(cmbSemester->SelectedValue);
@@ -281,8 +281,8 @@ namespace UARMS {
 				LoadPayments(0);
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Failed to load fee details: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to load fee details. Please try again.");
 			}
 		}
 
@@ -293,8 +293,8 @@ namespace UARMS {
 				LoadPayments(0);
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Filter failed: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to filter fee details. Please try again.");
 			}
 		}
 
@@ -305,8 +305,8 @@ namespace UARMS {
 				LoadPayments(0);
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Refresh failed: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to refresh fee details. Please try again.");
 			}
 		}
 
@@ -315,8 +315,8 @@ namespace UARMS {
 				LoadPayments(0);
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Failed to load payments: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to load payments. Please try again.");
 			}
 		}
 
@@ -328,8 +328,8 @@ namespace UARMS {
 				LoadPayments(feeId);
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Failed to load payments for selected fee: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to load payments for the selected fee. Please try again.");
 			}
 		}
 	};

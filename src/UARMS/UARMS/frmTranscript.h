@@ -3,6 +3,7 @@
 #include "core/DatabaseManager.h"
 #include "core/Person.h"
 #include "models/Student.h"
+#include "utils/Utils.h"
 
 namespace UARMS {
 
@@ -163,8 +164,7 @@ namespace UARMS {
 		}
 
 		int GetSelectedSemesterId() {
-			if (cmbSemester->SelectedValue == nullptr ||
-				dynamic_cast<DataRowView^>(cmbSemester->SelectedValue) != nullptr) {
+			if (!Utils::HasSelectedValue(cmbSemester)) {
 				return 0;
 			}
 			return Convert::ToInt32(cmbSemester->SelectedValue);
@@ -249,8 +249,8 @@ namespace UARMS {
 				LoadTranscript();
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Failed to load transcript: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to load transcript. Please try again.");
 			}
 		}
 
@@ -260,8 +260,8 @@ namespace UARMS {
 				LoadTranscript();
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Filter failed: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to filter transcript. Please try again.");
 			}
 		}
 
@@ -271,8 +271,8 @@ namespace UARMS {
 				LoadTranscript();
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Refresh failed: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to refresh transcript. Please try again.");
 			}
 		}
 	};

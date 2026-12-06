@@ -227,13 +227,13 @@ INSERT INTO program (department_id, program_name, program_code, degree_type, dur
 (1, 'BSc Management Information Systems', 'BSMIS', 'BSc', 4, 128),
 (2, 'BSc Business Administration', 'BSBA', 'BSc', 4, 128);
 
--- Starter logins (use email + password)
+-- Starter logins (use email + password; salted SHA-256 hashes formatted as <salt>:<sha256(salt + password)>)
 INSERT INTO person (first_name, last_name, date_of_birth, gender, nationality, email, phone, password_hash, user_role, account_status) VALUES
-('System', 'Admin', '1990-01-15', 'Male', 'Ghanaian', 'admin@uarms.edu', '+233200000001', 'admin123', 'Admin', 'Active'),
-('Abena', 'Osei', '1992-05-12', 'Female', 'Ghanaian', 'registry@uarms.edu', '+233200000002', 'registry123', 'Registry', 'Active'),
-('Kofi', 'Appiah', '1989-08-20', 'Male', 'Ghanaian', 'finance@uarms.edu', '+233200000003', 'finance123', 'Finance', 'Active'),
-('Kwame', 'Mensah', '1984-03-10', 'Male', 'Ghanaian', 'faculty@uarms.edu', '+233200000004', 'faculty123', 'Faculty', 'Active'),
-('Ama', 'Boateng', '2004-11-05', 'Female', 'Ghanaian', 'student@uarms.edu', '+233200000005', 'student123', 'Student', 'Active');
+('System', 'Admin', '1990-01-15', 'Male', 'Ghanaian', 'admin@uarms.edu', '+233200000001', CONCAT('1a2b3c4d5e6f708192a3b4c5d6e7f809:', SHA2(CONCAT('1a2b3c4d5e6f708192a3b4c5d6e7f809', 'admin123'), 256)), 'Admin', 'Active'),
+('Abena', 'Osei', '1992-05-12', 'Female', 'Ghanaian', 'registry@uarms.edu', '+233200000002', CONCAT('2b3c4d5e6f708192a3b4c5d6e7f8091a:', SHA2(CONCAT('2b3c4d5e6f708192a3b4c5d6e7f8091a', 'registry123'), 256)), 'Registry', 'Active'),
+('Kofi', 'Appiah', '1989-08-20', 'Male', 'Ghanaian', 'finance@uarms.edu', '+233200000003', CONCAT('3c4d5e6f708192a3b4c5d6e7f8091a2b:', SHA2(CONCAT('3c4d5e6f708192a3b4c5d6e7f8091a2b', 'finance123'), 256)), 'Finance', 'Active'),
+('Kwame', 'Mensah', '1984-03-10', 'Male', 'Ghanaian', 'faculty@uarms.edu', '+233200000004', CONCAT('4d5e6f708192a3b4c5d6e7f8091a2b3c:', SHA2(CONCAT('4d5e6f708192a3b4c5d6e7f8091a2b3c', 'faculty123'), 256)), 'Faculty', 'Active'),
+('Ama', 'Boateng', '2004-11-05', 'Female', 'Ghanaian', 'student@uarms.edu', '+233200000005', CONCAT('5e6f708192a3b4c5d6e7f8091a2b3c4d:', SHA2(CONCAT('5e6f708192a3b4c5d6e7f8091a2b3c4d', 'student123'), 256)), 'Student', 'Active');
 
 INSERT INTO admin (person_id, department_id, role_or_position, access_level, employment_status) VALUES
 (1, 3, 'System Administrator', 'Full', 'Active'),
@@ -271,3 +271,18 @@ INSERT INTO fee (student_id, semester_id, fee_type, amount_due, amount_paid, due
 
 INSERT INTO payment (fee_id, admin_id, amount, payment_date, payment_method, receipt_number) VALUES
 (1, 3, 2500.00, '2026-09-10', 'Bank Transfer', 'RCPT-2026-0001');
+
+-- ==========================================
+-- LEAST-PRIVILEGE APPLICATION USER
+-- ==========================================
+
+DROP USER IF EXISTS 'uarms_app'@'localhost';
+DROP USER IF EXISTS 'uarms_app'@'127.0.0.1';
+
+CREATE USER 'uarms_app'@'localhost' IDENTIFIED BY 'UarmsApp_2026!';
+CREATE USER 'uarms_app'@'127.0.0.1' IDENTIFIED BY 'UarmsApp_2026!';
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON uarms_db.* TO 'uarms_app'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE ON uarms_db.* TO 'uarms_app'@'127.0.0.1';
+
+FLUSH PRIVILEGES;

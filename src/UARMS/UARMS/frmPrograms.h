@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/DatabaseManager.h"
+#include "utils/Utils.h"
 
 namespace UARMS {
 
@@ -324,15 +325,22 @@ namespace UARMS {
 		}
 
 		bool ValidateInputs() {
-			if (cmbDepartment->SelectedValue == nullptr) {
+			if (!Utils::HasSelectedValue(cmbDepartment)) {
 				MessageBox::Show("Please select a department.", "Validation",
 					MessageBoxButtons::OK, MessageBoxIcon::Warning);
 				return false;
 			}
 			if (String::IsNullOrWhiteSpace(txtProgramCode->Text) ||
 				String::IsNullOrWhiteSpace(txtProgramName->Text) ||
+				cmbDegreeType->SelectedIndex < 0 ||
 				String::IsNullOrWhiteSpace(cmbDegreeType->Text)) {
 				MessageBox::Show("Program Code, Program Name, and Degree Type are required.", "Validation",
+					MessageBoxButtons::OK, MessageBoxIcon::Warning);
+				return false;
+			}
+			if (Convert::ToInt32(numDurationYears->Value) <= 0 ||
+				Convert::ToInt32(numTotalCredits->Value) <= 0) {
+				MessageBox::Show("Duration and Total Credits must be greater than 0.", "Validation",
 					MessageBoxButtons::OK, MessageBoxIcon::Warning);
 				return false;
 			}
@@ -347,8 +355,8 @@ namespace UARMS {
 				LoadPrograms("");
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Failed to load programs: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to load programs. Please try again.");
 			}
 		}
 
@@ -357,8 +365,8 @@ namespace UARMS {
 				LoadPrograms(txtSearch->Text->Trim());
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Search failed: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to search programs. Please try again.");
 			}
 		}
 
@@ -369,8 +377,8 @@ namespace UARMS {
 				LoadPrograms("");
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Refresh failed: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to refresh programs. Please try again.");
 			}
 		}
 
@@ -410,18 +418,13 @@ namespace UARMS {
 				LoadPrograms("");
 			}
 			catch (MySqlException^ ex) {
-				if (ex->Number == 1062) {
-					MessageBox::Show("A program with that code already exists.", "Duplicate Program Code",
-						MessageBoxButtons::OK, MessageBoxIcon::Warning);
-				}
-				else {
-					MessageBox::Show("Database error: " + ex->Message, "Error",
-						MessageBoxButtons::OK, MessageBoxIcon::Error);
-				}
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to add the program right now. Please try again.",
+					"A program with that code already exists.", nullptr);
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Error adding program: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "An unexpected error occurred while adding the program. Please try again.");
 			}
 		}
 
@@ -454,18 +457,13 @@ namespace UARMS {
 				LoadPrograms(txtSearch->Text->Trim());
 			}
 			catch (MySqlException^ ex) {
-				if (ex->Number == 1062) {
-					MessageBox::Show("That program code is already used.", "Duplicate Program Code",
-						MessageBoxButtons::OK, MessageBoxIcon::Warning);
-				}
-				else {
-					MessageBox::Show("Database error: " + ex->Message, "Error",
-						MessageBoxButtons::OK, MessageBoxIcon::Error);
-				}
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to update the program right now. Please try again.",
+					"That program code is already used.", nullptr);
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Error updating program: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "An unexpected error occurred while updating the program. Please try again.");
 			}
 		}
 
@@ -492,18 +490,13 @@ namespace UARMS {
 				LoadPrograms(txtSearch->Text->Trim());
 			}
 			catch (MySqlException^ ex) {
-				if (ex->Number == 1451) {
-					MessageBox::Show("Cannot delete this program because students are linked to it.",
-						"Delete Restricted", MessageBoxButtons::OK, MessageBoxIcon::Warning);
-				}
-				else {
-					MessageBox::Show("Database error: " + ex->Message, "Error",
-						MessageBoxButtons::OK, MessageBoxIcon::Error);
-				}
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to delete the program right now. Please try again.",
+					nullptr, "Cannot delete this program because students are linked to it.");
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Error deleting program: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "An unexpected error occurred while deleting the program. Please try again.");
 			}
 		}
 

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/DatabaseManager.h"
+#include "utils/Utils.h"
 
 namespace UARMS {
 
@@ -368,13 +369,23 @@ namespace UARMS {
 		}
 
 		bool ValidateInputs() {
-			if (cmbStudent->SelectedValue == nullptr || cmbSemester->SelectedValue == nullptr) {
+			if (!Utils::HasSelectedValue(cmbStudent) || !Utils::HasSelectedValue(cmbSemester)) {
 				MessageBox::Show("Please select both a student and a semester.", "Validation",
 					MessageBoxButtons::OK, MessageBoxIcon::Warning);
 				return false;
 			}
 			if (String::IsNullOrWhiteSpace(cmbFeeType->Text)) {
 				MessageBox::Show("Please specify a fee type.", "Validation",
+					MessageBoxButtons::OK, MessageBoxIcon::Warning);
+				return false;
+			}
+			if (Convert::ToDouble(numAmountDue->Value) <= 0.0) {
+				MessageBox::Show("Fee amount due must be greater than 0.", "Validation",
+					MessageBoxButtons::OK, MessageBoxIcon::Warning);
+				return false;
+			}
+			if (cmbPaymentStatus->SelectedIndex < 0) {
+				MessageBox::Show("Please select a payment status.", "Validation",
 					MessageBoxButtons::OK, MessageBoxIcon::Warning);
 				return false;
 			}
@@ -389,8 +400,8 @@ namespace UARMS {
 				LoadFees("");
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Failed to load fees: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to load fee records. Please try again.");
 			}
 		}
 
@@ -399,8 +410,8 @@ namespace UARMS {
 				LoadFees(txtSearch->Text->Trim());
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Search failed: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to search fee records. Please try again.");
 			}
 		}
 
@@ -411,8 +422,8 @@ namespace UARMS {
 				LoadFees("");
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Refresh failed: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to refresh fee records. Please try again.");
 			}
 		}
 
@@ -460,8 +471,8 @@ namespace UARMS {
 				LoadFees("");
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Error adding fee: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to add the fee record right now. Please try again.");
 			}
 		}
 
@@ -509,8 +520,8 @@ namespace UARMS {
 				LoadFees(txtSearch->Text->Trim());
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Error updating fee: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to update the fee record right now. Please try again.");
 			}
 		}
 
@@ -538,8 +549,8 @@ namespace UARMS {
 				LoadFees(txtSearch->Text->Trim());
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Error waiving fee: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to waive the fee right now. Please try again.");
 			}
 		}
 

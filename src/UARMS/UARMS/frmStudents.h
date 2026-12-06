@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/DatabaseManager.h"
+#include "utils/Utils.h"
 
 namespace UARMS {
 
@@ -491,13 +492,30 @@ namespace UARMS {
 					MessageBoxButtons::OK, MessageBoxIcon::Warning);
 				return false;
 			}
+			if (!Utils::IsValidEmail(txtEmail->Text)) {
+				MessageBox::Show("Please enter a valid email address.", "Validation",
+					MessageBoxButtons::OK, MessageBoxIcon::Warning);
+				return false;
+			}
 			if (requirePassword && String::IsNullOrWhiteSpace(txtPassword->Text)) {
 				MessageBox::Show("Please enter an initial password for the new student.", "Validation",
 					MessageBoxButtons::OK, MessageBoxIcon::Warning);
 				return false;
 			}
-			if (cmbProgram->SelectedValue == nullptr) {
+			if (!Utils::HasSelectedValue(cmbProgram)) {
 				MessageBox::Show("Please select a program.", "Validation",
+					MessageBoxButtons::OK, MessageBoxIcon::Warning);
+				return false;
+			}
+			if (cmbGender->SelectedIndex < 0 ||
+				cmbAcademicLevel->SelectedIndex < 0 ||
+				cmbEnrollmentStatus->SelectedIndex < 0) {
+				MessageBox::Show("Please select valid options for Gender, Academic Level, and Status.", "Validation",
+					MessageBoxButtons::OK, MessageBoxIcon::Warning);
+				return false;
+			}
+			if (numGradYear->Value <= System::Decimal(0)) {
+				MessageBox::Show("Please enter a valid expected graduation year.", "Validation",
 					MessageBoxButtons::OK, MessageBoxIcon::Warning);
 				return false;
 			}
@@ -512,8 +530,8 @@ namespace UARMS {
 				LoadStudents("");
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Failed to load student records: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to load student records. Please try again.");
 			}
 		}
 
@@ -522,8 +540,8 @@ namespace UARMS {
 				LoadStudents(txtSearch->Text->Trim());
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Search failed: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to search student records. Please try again.");
 			}
 		}
 
@@ -534,8 +552,8 @@ namespace UARMS {
 				LoadStudents("");
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Refresh failed: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to refresh student records. Please try again.");
 			}
 		}
 
@@ -592,7 +610,7 @@ namespace UARMS {
 				personCmd->Parameters->AddWithValue("@nat", txtNationality->Text->Trim());
 				personCmd->Parameters->AddWithValue("@email", txtEmail->Text->Trim());
 				personCmd->Parameters->AddWithValue("@phone", txtPhone->Text->Trim());
-				personCmd->Parameters->AddWithValue("@pass", txtPassword->Text);
+				personCmd->Parameters->AddWithValue("@pass", Utils::HashPassword(txtPassword->Text));
 
 				DataTable^ idDt = DatabaseManager::ExecuteQuery(personCmd);
 				int newPersonId = Convert::ToInt32(idDt->Rows[0]["new_id"]);
@@ -618,18 +636,13 @@ namespace UARMS {
 				LoadStudents("");
 			}
 			catch (MySqlException^ ex) {
-				if (ex->Number == 1062) {
-					MessageBox::Show("A user with that email already exists.", "Duplicate Email",
-						MessageBoxButtons::OK, MessageBoxIcon::Warning);
-				}
-				else {
-					MessageBox::Show("Database error: " + ex->Message, "Error",
-						MessageBoxButtons::OK, MessageBoxIcon::Error);
-				}
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to add the student right now. Please try again.",
+					"A user with that email already exists.", nullptr);
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Error adding student: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "An unexpected error occurred while adding the student. Please try again.");
 			}
 		}
 
@@ -658,7 +671,7 @@ namespace UARMS {
 				personCmd->Parameters->AddWithValue("@email", txtEmail->Text->Trim());
 				personCmd->Parameters->AddWithValue("@phone", txtPhone->Text->Trim());
 				if (updatePassword) {
-					personCmd->Parameters->AddWithValue("@pass", txtPassword->Text);
+					personCmd->Parameters->AddWithValue("@pass", Utils::HashPassword(txtPassword->Text));
 				}
 				personCmd->Parameters->AddWithValue("@pid", selectedPersonId);
 				DatabaseManager::ExecuteNonQuery(personCmd);
@@ -683,18 +696,13 @@ namespace UARMS {
 				LoadStudents(txtSearch->Text->Trim());
 			}
 			catch (MySqlException^ ex) {
-				if (ex->Number == 1062) {
-					MessageBox::Show("That email is already used by another account.", "Duplicate Email",
-						MessageBoxButtons::OK, MessageBoxIcon::Warning);
-				}
-				else {
-					MessageBox::Show("Database error: " + ex->Message, "Error",
-						MessageBoxButtons::OK, MessageBoxIcon::Error);
-				}
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to update the student record right now. Please try again.",
+					"That email is already used by another account.", nullptr);
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Error updating student: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "An unexpected error occurred while updating the student record. Please try again.");
 			}
 		}
 
@@ -722,8 +730,8 @@ namespace UARMS {
 				LoadStudents(txtSearch->Text->Trim());
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Error deactivating account: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to deactivate the account right now. Please try again.");
 			}
 		}
 

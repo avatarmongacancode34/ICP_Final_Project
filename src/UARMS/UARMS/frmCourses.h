@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/DatabaseManager.h"
+#include "utils/Utils.h"
 
 namespace UARMS {
 
@@ -333,7 +334,7 @@ namespace UARMS {
 		}
 
 		bool ValidateInputs() {
-			if (cmbDepartment->SelectedValue == nullptr) {
+			if (!Utils::HasSelectedValue(cmbDepartment)) {
 				MessageBox::Show("Please select a department.", "Validation",
 					MessageBoxButtons::OK, MessageBoxIcon::Warning);
 				return false;
@@ -341,6 +342,16 @@ namespace UARMS {
 			if (String::IsNullOrWhiteSpace(txtCourseCode->Text) ||
 				String::IsNullOrWhiteSpace(txtCourseTitle->Text)) {
 				MessageBox::Show("Course Code and Course Title are required.", "Validation",
+					MessageBoxButtons::OK, MessageBoxIcon::Warning);
+				return false;
+			}
+			if (Convert::ToInt32(numCreditHours->Value) <= 0) {
+				MessageBox::Show("Credit Hours must be greater than 0.", "Validation",
+					MessageBoxButtons::OK, MessageBoxIcon::Warning);
+				return false;
+			}
+			if (cmbAcademicLevel->SelectedIndex < 0) {
+				MessageBox::Show("Please select an academic level.", "Validation",
 					MessageBoxButtons::OK, MessageBoxIcon::Warning);
 				return false;
 			}
@@ -355,8 +366,8 @@ namespace UARMS {
 				LoadCourses("");
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Failed to load courses: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to load courses. Please try again.");
 			}
 		}
 
@@ -365,8 +376,8 @@ namespace UARMS {
 				LoadCourses(txtSearch->Text->Trim());
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Search failed: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to search courses. Please try again.");
 			}
 		}
 
@@ -377,8 +388,8 @@ namespace UARMS {
 				LoadCourses("");
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Refresh failed: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to refresh courses. Please try again.");
 			}
 		}
 
@@ -422,18 +433,13 @@ namespace UARMS {
 				LoadCourses("");
 			}
 			catch (MySqlException^ ex) {
-				if (ex->Number == 1062) {
-					MessageBox::Show("A course with that code already exists.", "Duplicate Course Code",
-						MessageBoxButtons::OK, MessageBoxIcon::Warning);
-				}
-				else {
-					MessageBox::Show("Database error: " + ex->Message, "Error",
-						MessageBoxButtons::OK, MessageBoxIcon::Error);
-				}
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to add the course right now. Please try again.",
+					"A course with that code already exists.", nullptr);
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Error adding course: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "An unexpected error occurred while adding the course. Please try again.");
 			}
 		}
 
@@ -467,18 +473,13 @@ namespace UARMS {
 				LoadCourses(txtSearch->Text->Trim());
 			}
 			catch (MySqlException^ ex) {
-				if (ex->Number == 1062) {
-					MessageBox::Show("That course code is already used.", "Duplicate Course Code",
-						MessageBoxButtons::OK, MessageBoxIcon::Warning);
-				}
-				else {
-					MessageBox::Show("Database error: " + ex->Message, "Error",
-						MessageBoxButtons::OK, MessageBoxIcon::Error);
-				}
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to update the course right now. Please try again.",
+					"That course code is already used.", nullptr);
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Error updating course: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "An unexpected error occurred while updating the course. Please try again.");
 			}
 		}
 
@@ -505,8 +506,8 @@ namespace UARMS {
 				LoadCourses(txtSearch->Text->Trim());
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Error deactivating course: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to deactivate the course right now. Please try again.");
 			}
 		}
 

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/DatabaseManager.h"
+#include "utils/Utils.h"
 
 namespace UARMS {
 
@@ -300,7 +301,7 @@ namespace UARMS {
 		}
 
 		Object^ GetSelectedHodParam() {
-			if (cmbHod->SelectedValue == nullptr || cmbHod->SelectedValue == DBNull::Value) {
+			if (!Utils::HasSelectedValue(cmbHod)) {
 				return DBNull::Value;
 			}
 			int hodId = Convert::ToInt32(cmbHod->SelectedValue);
@@ -318,8 +319,8 @@ namespace UARMS {
 				LoadDepartments("");
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Failed to load departments: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to load departments. Please try again.");
 			}
 		}
 
@@ -328,8 +329,8 @@ namespace UARMS {
 				LoadDepartments(txtSearch->Text->Trim());
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Search failed: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to search departments. Please try again.");
 			}
 		}
 
@@ -340,8 +341,8 @@ namespace UARMS {
 				LoadDepartments("");
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Refresh failed: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to refresh departments. Please try again.");
 			}
 		}
 
@@ -382,18 +383,13 @@ namespace UARMS {
 				LoadDepartments("");
 			}
 			catch (MySqlException^ ex) {
-				if (ex->Number == 1062) {
-					MessageBox::Show("A department with that name or code already exists.", "Duplicate Department",
-						MessageBoxButtons::OK, MessageBoxIcon::Warning);
-				}
-				else {
-					MessageBox::Show("Database error: " + ex->Message, "Error",
-						MessageBoxButtons::OK, MessageBoxIcon::Error);
-				}
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to add the department right now. Please try again.",
+					"A department with that name or code already exists.", nullptr);
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Error adding department: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "An unexpected error occurred while adding the department. Please try again.");
 			}
 		}
 
@@ -423,18 +419,13 @@ namespace UARMS {
 				LoadDepartments(txtSearch->Text->Trim());
 			}
 			catch (MySqlException^ ex) {
-				if (ex->Number == 1062) {
-					MessageBox::Show("That department name or code is already used.", "Duplicate Department",
-						MessageBoxButtons::OK, MessageBoxIcon::Warning);
-				}
-				else {
-					MessageBox::Show("Database error: " + ex->Message, "Error",
-						MessageBoxButtons::OK, MessageBoxIcon::Error);
-				}
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to update the department right now. Please try again.",
+					"That department name or code is already used.", nullptr);
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Error updating department: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "An unexpected error occurred while updating the department. Please try again.");
 			}
 		}
 
@@ -461,18 +452,13 @@ namespace UARMS {
 				LoadDepartments(txtSearch->Text->Trim());
 			}
 			catch (MySqlException^ ex) {
-				if (ex->Number == 1451) {
-					MessageBox::Show("Cannot delete this department because programs, courses, or faculty are linked to it.",
-						"Delete Restricted", MessageBoxButtons::OK, MessageBoxIcon::Warning);
-				}
-				else {
-					MessageBox::Show("Database error: " + ex->Message, "Error",
-						MessageBoxButtons::OK, MessageBoxIcon::Error);
-				}
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "Unable to delete the department right now. Please try again.",
+					nullptr, "Cannot delete this department because programs, courses, or faculty are linked to it.");
 			}
 			catch (Exception^ ex) {
-				MessageBox::Show("Error deleting department: " + ex->Message, "Error",
-					MessageBoxButtons::OK, MessageBoxIcon::Error);
+				System::Diagnostics::Debug::WriteLine(ex->ToString());
+				Utils::ShowDatabaseError(ex, "An unexpected error occurred while deleting the department. Please try again.");
 			}
 		}
 
