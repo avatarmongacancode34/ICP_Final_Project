@@ -1,5 +1,6 @@
 #include "frmLogin.h"
 #include "frmMain.h"
+#include "frmFaculty.h"
 
 using namespace System;
 using namespace System::Windows::Forms;

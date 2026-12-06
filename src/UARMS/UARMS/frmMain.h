@@ -1,6 +1,21 @@
 #pragma once
 
 #include "core/Person.h"
+#include "frmUsers.h"
+#include "frmDepartments.h"
+#include "frmPrograms.h"
+#include "frmSemesters.h"
+#include "frmCourses.h"
+#include "frmStudents.h"
+#include "frmFaculty.h"
+#include "frmAssignCourses.h"
+#include "frmFees.h"
+#include "frmPayments.h"
+#include "frmMyCourses.h"
+#include "frmEnterGrades.h"
+#include "frmRegisterCourses.h"
+#include "frmTranscript.h"
+#include "frmStudentFees.h"
 
 namespace UARMS {
 
@@ -176,23 +191,23 @@ namespace UARMS {
 
 			this->mnuManageUsers->Name = L"mnuManageUsers";
 			this->mnuManageUsers->Text = L"Manage Staff / Users";
-			this->mnuManageUsers->Click += gcnew System::EventHandler(this, &frmMain::mnuPlaceholder_Click);
+			this->mnuManageUsers->Click += gcnew System::EventHandler(this, &frmMain::mnuManageUsers_Click);
 
 			this->mnuDepartments->Name = L"mnuDepartments";
 			this->mnuDepartments->Text = L"Departments";
-			this->mnuDepartments->Click += gcnew System::EventHandler(this, &frmMain::mnuPlaceholder_Click);
+			this->mnuDepartments->Click += gcnew System::EventHandler(this, &frmMain::mnuDepartments_Click);
 
 			this->mnuPrograms->Name = L"mnuPrograms";
 			this->mnuPrograms->Text = L"Programs";
-			this->mnuPrograms->Click += gcnew System::EventHandler(this, &frmMain::mnuPlaceholder_Click);
+			this->mnuPrograms->Click += gcnew System::EventHandler(this, &frmMain::mnuPrograms_Click);
 
 			this->mnuSemesters->Name = L"mnuSemesters";
 			this->mnuSemesters->Text = L"Semesters";
-			this->mnuSemesters->Click += gcnew System::EventHandler(this, &frmMain::mnuPlaceholder_Click);
+			this->mnuSemesters->Click += gcnew System::EventHandler(this, &frmMain::mnuSemesters_Click);
 
 			this->mnuCourses->Name = L"mnuCourses";
 			this->mnuCourses->Text = L"Courses";
-			this->mnuCourses->Click += gcnew System::EventHandler(this, &frmMain::mnuPlaceholder_Click);
+			this->mnuCourses->Click += gcnew System::EventHandler(this, &frmMain::mnuCourses_Click);
 
 			// Registry (Admin, Registry)
 			this->mnuRegistry->DropDownItems->AddRange(gcnew cli::array<System::Windows::Forms::ToolStripItem^>(3) {
@@ -205,15 +220,15 @@ namespace UARMS {
 
 			this->mnuManageStudents->Name = L"mnuManageStudents";
 			this->mnuManageStudents->Text = L"Manage Students";
-			this->mnuManageStudents->Click += gcnew System::EventHandler(this, &frmMain::mnuPlaceholder_Click);
+			this->mnuManageStudents->Click += gcnew System::EventHandler(this, &frmMain::mnuManageStudents_Click);
 
 			this->mnuManageFaculty->Name = L"mnuManageFaculty";
 			this->mnuManageFaculty->Text = L"Manage Faculty";
-			this->mnuManageFaculty->Click += gcnew System::EventHandler(this, &frmMain::mnuPlaceholder_Click);
+			this->mnuManageFaculty->Click += gcnew System::EventHandler(this, &frmMain::mnuManageFaculty_Click);
 
 			this->mnuAssignCourses->Name = L"mnuAssignCourses";
 			this->mnuAssignCourses->Text = L"Assign Faculty Courses";
-			this->mnuAssignCourses->Click += gcnew System::EventHandler(this, &frmMain::mnuPlaceholder_Click);
+			this->mnuAssignCourses->Click += gcnew System::EventHandler(this, &frmMain::mnuAssignCourses_Click);
 
 			// Finance (Admin, Finance)
 			this->mnuFinance->DropDownItems->AddRange(gcnew cli::array<System::Windows::Forms::ToolStripItem^>(2) {
@@ -225,11 +240,11 @@ namespace UARMS {
 
 			this->mnuManageFees->Name = L"mnuManageFees";
 			this->mnuManageFees->Text = L"Manage Fees";
-			this->mnuManageFees->Click += gcnew System::EventHandler(this, &frmMain::mnuPlaceholder_Click);
+			this->mnuManageFees->Click += gcnew System::EventHandler(this, &frmMain::mnuManageFees_Click);
 
 			this->mnuRecordPayments->Name = L"mnuRecordPayments";
 			this->mnuRecordPayments->Text = L"Record Payments";
-			this->mnuRecordPayments->Click += gcnew System::EventHandler(this, &frmMain::mnuPlaceholder_Click);
+			this->mnuRecordPayments->Click += gcnew System::EventHandler(this, &frmMain::mnuRecordPayments_Click);
 
 			// Faculty (Faculty)
 			this->mnuFaculty->DropDownItems->AddRange(gcnew cli::array<System::Windows::Forms::ToolStripItem^>(2) {
@@ -241,11 +256,11 @@ namespace UARMS {
 
 			this->mnuMyCourses->Name = L"mnuMyCourses";
 			this->mnuMyCourses->Text = L"My Assigned Courses";
-			this->mnuMyCourses->Click += gcnew System::EventHandler(this, &frmMain::mnuPlaceholder_Click);
+			this->mnuMyCourses->Click += gcnew System::EventHandler(this, &frmMain::mnuMyCourses_Click);
 
 			this->mnuEnterGrades->Name = L"mnuEnterGrades";
 			this->mnuEnterGrades->Text = L"Enter Grades";
-			this->mnuEnterGrades->Click += gcnew System::EventHandler(this, &frmMain::mnuPlaceholder_Click);
+			this->mnuEnterGrades->Click += gcnew System::EventHandler(this, &frmMain::mnuEnterGrades_Click);
 
 			// Student (Student)
 			this->mnuStudent->DropDownItems->AddRange(gcnew cli::array<System::Windows::Forms::ToolStripItem^>(3) {
@@ -258,15 +273,15 @@ namespace UARMS {
 
 			this->mnuRegisterCourses->Name = L"mnuRegisterCourses";
 			this->mnuRegisterCourses->Text = L"Register Courses";
-			this->mnuRegisterCourses->Click += gcnew System::EventHandler(this, &frmMain::mnuPlaceholder_Click);
+			this->mnuRegisterCourses->Click += gcnew System::EventHandler(this, &frmMain::mnuRegisterCourses_Click);
 
 			this->mnuViewTranscript->Name = L"mnuViewTranscript";
 			this->mnuViewTranscript->Text = L"View Grades / Transcript";
-			this->mnuViewTranscript->Click += gcnew System::EventHandler(this, &frmMain::mnuPlaceholder_Click);
+			this->mnuViewTranscript->Click += gcnew System::EventHandler(this, &frmMain::mnuViewTranscript_Click);
 
 			this->mnuViewFees->Name = L"mnuViewFees";
 			this->mnuViewFees->Text = L"View Fees";
-			this->mnuViewFees->Click += gcnew System::EventHandler(this, &frmMain::mnuPlaceholder_Click);
+			this->mnuViewFees->Click += gcnew System::EventHandler(this, &frmMain::mnuViewFees_Click);
 
 			//
 			// statusStrip1
@@ -360,10 +375,64 @@ namespace UARMS {
 			this->Close();
 		}
 
-		System::Void mnuPlaceholder_Click(System::Object^ sender, System::EventArgs^ e) {
-			ToolStripMenuItem^ item = safe_cast<ToolStripMenuItem^>(sender);
-			MessageBox::Show(item->Text + " form is not connected yet.", "UARMS",
-				MessageBoxButtons::OK, MessageBoxIcon::Information);
+		System::Void mnuManageUsers_Click(System::Object^ sender, System::EventArgs^ e) {
+			OpenChildForm(gcnew frmUsers(currentUser));
+		}
+
+		System::Void mnuDepartments_Click(System::Object^ sender, System::EventArgs^ e) {
+			OpenChildForm(gcnew frmDepartments());
+		}
+
+		System::Void mnuPrograms_Click(System::Object^ sender, System::EventArgs^ e) {
+			OpenChildForm(gcnew frmPrograms());
+		}
+
+		System::Void mnuSemesters_Click(System::Object^ sender, System::EventArgs^ e) {
+			OpenChildForm(gcnew frmSemesters());
+		}
+
+		System::Void mnuCourses_Click(System::Object^ sender, System::EventArgs^ e) {
+			OpenChildForm(gcnew frmCourses());
+		}
+
+		System::Void mnuManageStudents_Click(System::Object^ sender, System::EventArgs^ e) {
+			OpenChildForm(gcnew frmStudents());
+		}
+
+		System::Void mnuManageFaculty_Click(System::Object^ sender, System::EventArgs^ e) {
+			OpenChildForm(gcnew frmFaculty());
+		}
+
+		System::Void mnuAssignCourses_Click(System::Object^ sender, System::EventArgs^ e) {
+			OpenChildForm(gcnew frmAssignCourses());
+		}
+
+		System::Void mnuManageFees_Click(System::Object^ sender, System::EventArgs^ e) {
+			OpenChildForm(gcnew frmFees());
+		}
+
+		System::Void mnuRecordPayments_Click(System::Object^ sender, System::EventArgs^ e) {
+			OpenChildForm(gcnew frmPayments(currentUser));
+		}
+
+		System::Void mnuMyCourses_Click(System::Object^ sender, System::EventArgs^ e) {
+			OpenChildForm(gcnew frmMyCourses(currentUser));
+		}
+
+		System::Void mnuEnterGrades_Click(System::Object^ sender, System::EventArgs^ e) {
+			OpenChildForm(gcnew frmEnterGrades(currentUser));
+		}
+
+		System::Void mnuRegisterCourses_Click(System::Object^ sender, System::EventArgs^ e) {
+			OpenChildForm(gcnew frmRegisterCourses(currentUser));
+		}
+
+		System::Void mnuViewTranscript_Click(System::Object^ sender, System::EventArgs^ e) {
+			OpenChildForm(gcnew frmTranscript(currentUser));
+		}
+
+		System::Void mnuViewFees_Click(System::Object^ sender, System::EventArgs^ e) {
+			OpenChildForm(gcnew frmStudentFees(currentUser));
 		}
 	};
 }

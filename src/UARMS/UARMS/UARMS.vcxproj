@@ -133,27 +133,81 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="frmAssignCourses.cpp" />
+    <ClCompile Include="frmCourses.cpp" />
+    <ClCompile Include="frmDepartments.cpp" />
+    <ClCompile Include="frmEnterGrades.cpp" />
+    <ClCompile Include="frmFaculty.cpp" />
+    <ClCompile Include="frmFees.cpp" />
     <ClCompile Include="frmLogin.cpp" />
     <ClCompile Include="frmMain.cpp" />
+    <ClCompile Include="frmMyCourses.cpp" />
+    <ClCompile Include="frmPayments.cpp" />
+    <ClCompile Include="frmPrograms.cpp" />
+    <ClCompile Include="frmRegisterCourses.cpp" />
+    <ClCompile Include="frmSemesters.cpp" />
+    <ClCompile Include="frmStudentFees.cpp" />
+    <ClCompile Include="frmStudents.cpp" />
+    <ClCompile Include="frmTranscript.cpp" />
+    <ClCompile Include="frmUsers.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="core\DatabaseManager.cpp" />
-    <ClCompile Include="services\AcademicService.cpp" />
-    <ClCompile Include="services\AuthService.cpp" />
-    <ClCompile Include="services\ReportGenerator.cpp" />
-    <ClCompile Include="services\StaffService.cpp" />
-    <ClCompile Include="services\StudentFinanceService.cpp" />
     <ClCompile Include="utils\Utils.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="core\DatabaseManager.h" />
     <ClInclude Include="core\Person.h" />
+    <ClInclude Include="frmAssignCourses.h">
+      <FileType>CppForm</FileType>
+    </ClInclude>
+    <ClInclude Include="frmCourses.h">
+      <FileType>CppForm</FileType>
+    </ClInclude>
+    <ClInclude Include="frmDepartments.h">
+      <FileType>CppForm</FileType>
+    </ClInclude>
+    <ClInclude Include="frmEnterGrades.h">
+      <FileType>CppForm</FileType>
+    </ClInclude>
+    <ClInclude Include="frmFaculty.h">
+      <FileType>CppForm</FileType>
+    </ClInclude>
+    <ClInclude Include="frmFees.h">
+      <FileType>CppForm</FileType>
+    </ClInclude>
     <ClInclude Include="frmLogin.h">
       <FileType>CppForm</FileType>
     </ClInclude>
     <ClInclude Include="frmMain.h">
       <FileType>CppForm</FileType>
     </ClInclude>
-    <ClInclude Include="models\AcademicModels.h" />
+    <ClInclude Include="frmMyCourses.h">
+      <FileType>CppForm</FileType>
+    </ClInclude>
+    <ClInclude Include="frmPayments.h">
+      <FileType>CppForm</FileType>
+    </ClInclude>
+    <ClInclude Include="frmPrograms.h">
+      <FileType>CppForm</FileType>
+    </ClInclude>
+    <ClInclude Include="frmRegisterCourses.h">
+      <FileType>CppForm</FileType>
+    </ClInclude>
+    <ClInclude Include="frmSemesters.h">
+      <FileType>CppForm</FileType>
+    </ClInclude>
+    <ClInclude Include="frmStudentFees.h">
+      <FileType>CppForm</FileType>
+    </ClInclude>
+    <ClInclude Include="frmStudents.h">
+      <FileType>CppForm</FileType>
+    </ClInclude>
+    <ClInclude Include="frmTranscript.h">
+      <FileType>CppForm</FileType>
+    </ClInclude>
+    <ClInclude Include="frmUsers.h">
+      <FileType>CppForm</FileType>
+    </ClInclude>
     <ClInclude Include="models\Admin.h" />
     <ClInclude Include="models\Course.h" />
     <ClInclude Include="models\Department.h" />
@@ -166,14 +220,12 @@
     <ClInclude Include="models\Program.h" />
     <ClInclude Include="models\Semester.h" />
     <ClInclude Include="models\Student.h" />
-    <ClInclude Include="services\AcademicService.h" />
-    <ClInclude Include="services\AuthService.h" />
-    <ClInclude Include="services\ReportGenerator.h" />
-    <ClInclude Include="services\StaffService.h" />
-    <ClInclude Include="services\StudentFinanceService.h" />
     <ClInclude Include="utils\Utils.h" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="frmFaculty.resx">
+      <DependentUpon>frmFaculty.h</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="frmLogin.resx">
       <DependentUpon>frmLogin.h</DependentUpon>
     </EmbeddedResource>
