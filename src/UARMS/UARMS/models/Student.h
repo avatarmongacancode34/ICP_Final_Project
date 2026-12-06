@@ -14,6 +14,8 @@ public:
     property System::String^ enrollment_status;
     property double cgpa;
 
+    Student();
+
         property int StudentId { int get() { return student_id; } void set(int v) { student_id = v; } }
         property int ProgramId { int get() { return program_id; } void set(int v) { program_id = v; } }
         property DateTime AdmissionDate { DateTime get() { return admission_date; } void set(DateTime v) { admission_date = v; } }
@@ -27,9 +29,5 @@ public:
     bool RegisterCourse(int courseId);
     void ViewTranscript();
 };
-
-        virtual void displayMenu() override {
-        }
-    };
 
 }

@@ -1,5 +1,10 @@
 #include "DatabaseManager.h"
+#if __has_include("../utils/Config.h")
 #include "../utils/Config.h"
+#else
+// This fallback lets the project compile before local database credentials are configured.
+#include "../utils/Config.example.h"
+#endif
 
 #include "../utils/Config.h"
 

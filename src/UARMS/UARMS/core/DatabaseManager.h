@@ -1,5 +1,7 @@
 #pragma once
 
+#using <MySql.Data.dll>
+
 using namespace System;
 using namespace System::Data;
 using namespace MySql::Data::MySqlClient;
